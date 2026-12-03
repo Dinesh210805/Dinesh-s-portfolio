@@ -46,9 +46,9 @@ const ENTRIES: Entry[] = [
     status: 'Shipped',
     detail: (
       <>
-        Built <Em>LangLearn</Em>, a learning platform with <Em>schema-enforced</Em> model output, and{' '}
-        <Em>EcoBot</Em> — a waste classifier fine-tuned on <Em>LLaMA 3 8B</Em> with QLoRA and a
-        retrieval pipeline.
+        Built <Em>LangLearn</Em>, a language-learning platform with <Em>schema-enforced</Em> model
+        output, and <Em>EcoBot</Em>, a waste classifier built on <Em>LLaMA 3 8B</Em> fine-tuned with
+        QLoRA plus a retrieval pipeline.
       </>
     ),
   },
@@ -60,31 +60,29 @@ const ENTRIES: Entry[] = [
     status: 'Shipped',
     detail: (
       <>
-        Architected <Em>StayBot</Em>, an AI travel assistant: a <Em>LangGraph ReAct agent</Em> on
-        LLaMA 3.3-70B routing across <Em>fifteen tools</Em>, with Pinecone-backed retrieval for real
-        bookings.
+        Built <Em>StayBot</Em>, an AI travel booking assistant: a <Em>LangGraph ReAct agent</Em> that
+        chooses between <Em>fourteen tools</Em>, with Pinecone search and a booking engine over 450
+        listings.
       </>
     ),
   },
   {
     id: 3,
-    dateRange: '2022 — Present',
+    dateRange: '2022 — 2026',
     role: 'B.Tech, Information Technology',
     org: 'Sri Manakula Vinayagar Engineering College',
-    status: 'In progress',
-    live: true,
+    status: 'Graduated',
     stat: '9.07',
     statLabel: 'CGPA',
     detail: (
       <>
-        Eight semesters of <Em>systems, databases, and algorithms</Em> — the groundwork under the
-        roles above.
+        Systems, databases and algorithms. <Em>Graduated in 2026</Em>.
       </>
     ),
   },
   {
     id: 2,
-    dateRange: '2021 — 2022',
+    dateRange: '2022',
     role: 'Higher Secondary',
     org: 'Amalorpavam Higher Secondary School',
     status: 'Complete',
@@ -92,19 +90,19 @@ const ENTRIES: Entry[] = [
     statLabel: 'Class XII',
     detail: (
       <>
-        <Em>Biology and Mathematics</Em> — where the habit of taking things apart started.
+        <Em>Biology and Mathematics</Em> stream.
       </>
     ),
   },
   {
     id: 1,
-    dateRange: '2019 — 2020',
+    dateRange: '2020',
     role: 'Secondary School',
     org: 'Amalorpavam Higher Secondary School',
     status: 'Complete',
     stat: '86.2%',
     statLabel: 'Class X',
-    detail: <>SSLC — the first level on the path.</>,
+    detail: <>SSLC.</>,
   },
 ];
 
@@ -127,7 +125,7 @@ const TimelineNode: React.FC<{ entry: Entry; index: number }> = ({ entry, index 
         viewport={{ once: false, margin: '-20%' }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         className={`pointer-events-none absolute inset-y-0 hidden w-1/2 select-none items-center md:flex ${
-          isEven ? 'left-1/2 justify-end pr-10 lg:pr-16' : 'right-1/2 justify-start pl-10 lg:pl-16'
+          isEven ? 'left-1/2 justify-end pr-10 lg:pr-0' : 'right-1/2 justify-start pl-10 lg:pl-0'
         }`}
       >
         <span className="font-display text-[2.25rem] font-black uppercase leading-none tracking-tighter text-transparent [-webkit-text-stroke:1.5px_rgba(0,0,0,0.14)] dark:[-webkit-text-stroke:1.5px_rgba(255,255,255,0.14)] lg:text-[3.5rem]">
@@ -151,7 +149,7 @@ const TimelineNode: React.FC<{ entry: Entry; index: number }> = ({ entry, index 
       {/* card */}
       <div
         className={`w-full pl-16 md:w-1/2 md:pl-0 ${
-          isEven ? 'md:pr-20 md:text-right' : 'md:ml-auto md:pl-20'
+          isEven ? 'md:pr-20 md:text-right lg:pr-[calc(100%/12_+_14px)]' : 'md:ml-auto md:pl-20 lg:pl-[calc(100%/12_+_14px)]'
         }`}
       >
         <motion.div
@@ -236,15 +234,14 @@ const Experience: React.FC = () => {
       <div ref={containerRef} className="relative z-10 w-full px-6 md:px-12">
         {/* header — full-width, aligned to the hero "D" */}
         <div className="mb-12 md:mb-20">
-          <SectionHeading eyebrow="Experience">Path.</SectionHeading>
+          <SectionHeading eyebrow="Timeline">Experience.</SectionHeading>
           <p className="mt-6 max-w-lg text-base leading-relaxed text-neutral-500 dark:text-neutral-400 md:text-lg">
-            Two AI internships and a B.Tech — five levels, <Em>most recent first</Em>. The line draws
-            as you go.
+            Internships and education, <Em>newest first</Em>.
           </p>
         </div>
 
-        {/* timeline kept centered at a readable width */}
-        <div className="relative mx-auto max-w-[1150px]">
+        {/* spine on the centre gutter (700 at 1400px); cards span cols 1-5 / 8-12 on lg */}
+        <div className="relative">
           {/* background track */}
           <div className="absolute bottom-0 left-6 top-0 w-px -translate-x-1/2 bg-black/10 dark:bg-white/10 md:left-1/2" />
           {/* active drawn line */}

@@ -1,6 +1,5 @@
 import React from 'react';
 import ScrollReveal from './ui/scroll-reveal';
-import { Em } from './ui/emphasis';
 import SectionHeading from './ui/section-heading';
 import LogoCloud, { type LogoItem } from './ui/logo-cloud';
 
@@ -18,16 +17,16 @@ const LOGOS: LogoItem[] = [
   { slug: 'openjdk', label: 'Java' },
   { slug: 'javascript', label: 'JavaScript' },
   { slug: 'typescript', label: 'TypeScript' },
-  { slug: 'tensorflow', label: 'TensorFlow' },
+  { slug: 'pytorch', label: 'PyTorch' },
   { slug: 'opencv', label: 'OpenCV' },
   { slug: 'fastapi', label: 'FastAPI' },
   { slug: 'flask', label: 'Flask' },
   { slug: 'langchain', label: 'LangChain' },
   { slug: 'huggingface', label: 'Hugging Face' },
   { slug: 'googlegemini', label: 'Gemini' },
-  { slug: 'ollama', label: 'Ollama' },
+  { slug: 'kotlin', label: 'Kotlin' },
   { slug: 'docker', label: 'Docker' },
-  { slug: 'googlecloud', label: 'Google Cloud' },
+  { slug: 'android', label: 'Android' },
   { slug: 'git', label: 'Git' },
   { slug: 'github', label: 'GitHub' },
 ];
@@ -38,6 +37,7 @@ const CONCEPTS = [
   'Multi-Agent Systems',
   'QLoRA Fine-Tuning',
   'LangGraph',
+  'Koog',
   'Function Calling',
   'Structured Output',
   'LLM Evaluation',
@@ -69,8 +69,7 @@ const Skills: React.FC = () => {
           <SectionHeading eyebrow="Skills">Stack.</SectionHeading>
           <ScrollReveal delay={0.2}>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-neutral-500 dark:text-neutral-400 md:text-lg">
-              Not a checklist — the tools I <Em>actually reach for</Em>, picked because they{' '}
-              <Em>ship</Em>.
+              The languages, frameworks and tools I use day to day.
             </p>
           </ScrollReveal>
         </div>

@@ -4,6 +4,7 @@ import { CheckCircle2, ArrowUpRight, ArrowRight, Github, Linkedin } from 'lucide
 import ScrollReveal from './ui/scroll-reveal';
 import SectionHeading from './ui/section-heading';
 import Magnetic from './Magnetic';
+import { GRID, GUTTER } from '../lib/grid';
 
 /* ─────────────────────────────────────────────────────────────
  * Contact — clean editorial close. Left: a short invitation with
@@ -16,10 +17,12 @@ const GRAIN =
 
 const Contact: React.FC = () => {
   const [formState, setFormState] = useState<'IDLE' | 'SENDING' | 'SUCCESS'>('IDLE');
+  const [error, setError] = useState('');
   const formRef = useRef<HTMLFormElement>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
     setFormState('SENDING');
 
     try {
@@ -36,12 +39,12 @@ const Contact: React.FC = () => {
       } else {
         console.error('Form submission failed:', data);
         setFormState('IDLE');
-        alert('Failed to send message. Please try again.');
+        setError('The message didn’t go through. Please try again, or email me directly.');
       }
     } catch (error) {
       console.error('Error submitting form:', error);
       setFormState('IDLE');
-      alert('Network error. Please check your connection and try again.');
+      setError('Couldn’t reach the server. Check your connection and try again.');
     }
   };
 
@@ -57,19 +60,19 @@ const Contact: React.FC = () => {
         style={{ backgroundImage: GRAIN }}
       />
 
-      <div className="relative z-10 w-full px-6 md:px-12">
+      <div className={`relative z-10 w-full ${GUTTER}`}>
         {/* Header */}
         <div className="mb-12 md:mb-16">
-          <SectionHeading eyebrow="Get in touch">Connect.</SectionHeading>
+          <SectionHeading eyebrow="Get in touch">Contact.</SectionHeading>
         </div>
 
-        <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-20">
+        <div className={`${GRID} gap-y-14`}>
           {/* Left — invitation + reach */}
-          <div className="flex flex-col justify-between gap-12 lg:col-span-5">
+          <div className="col-span-full flex flex-col justify-between gap-12 lg:col-span-5">
             <ScrollReveal>
               <p className="max-w-md text-lg leading-relaxed text-neutral-600 dark:text-neutral-300 md:text-xl">
-                Open to internships, collaborations, and building AI products that actually ship.
-                The fastest way to reach me is email.
+                I graduated in 2026 and I&apos;m looking for full-time AI engineering roles. I&apos;m
+                also open to freelance projects. Email is the fastest way to reach me.
               </p>
             </ScrollReveal>
 
@@ -88,18 +91,18 @@ const Contact: React.FC = () => {
 
                 <div className="flex flex-wrap items-center gap-x-10 gap-y-6">
                   <div className="flex flex-col gap-1">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.35em] text-neutral-400 dark:text-neutral-600">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.35em] text-neutral-500 dark:text-neutral-400">
                       Based in
                     </span>
                     <span className="font-mono text-sm uppercase tracking-widest">Puducherry, IN</span>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.35em] text-neutral-400 dark:text-neutral-600">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.35em] text-neutral-500 dark:text-neutral-400">
                       Status
                     </span>
                     <span className="inline-flex items-center gap-2 font-mono text-sm uppercase tracking-widest">
                       <span className="h-1.5 w-1.5 rounded-full bg-black motion-safe:animate-pulse dark:bg-white" />
-                      Available
+                      Open to work
                     </span>
                   </div>
                 </div>
@@ -130,7 +133,7 @@ const Contact: React.FC = () => {
           </div>
 
           {/* Right — the form */}
-          <div className="lg:col-span-7">
+          <div className="col-span-full lg:col-span-6 lg:col-start-7">
             <AnimatePresence mode="wait">
               {formState === 'SUCCESS' ? (
                 <motion.div
@@ -166,20 +169,20 @@ const Contact: React.FC = () => {
                 >
                   {/* Web3Forms */}
                   <input type="hidden" name="access_key" value={import.meta.env.VITE_WEB3FORMS_ACCESS_KEY} />
-                  <input type="hidden" name="subject" value="New contact from portfolio" />
                   <input type="hidden" name="from_name" value="Portfolio Contact Form" />
 
-                  <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2">
                     <Field label="Name" name="name" type="text" placeholder="Your name" required />
                     <Field label="Email" name="email" type="email" placeholder="you@example.com" required />
                   </div>
                   <Field label="Subject" name="subject" type="text" placeholder="Company / project" />
 
                   <div className="flex flex-col gap-3">
-                    <label className="font-mono text-[10px] uppercase tracking-[0.35em] text-neutral-500 dark:text-neutral-400">
+                    <label htmlFor="contact-message" className="font-mono text-[10px] uppercase tracking-[0.35em] text-neutral-500 dark:text-neutral-400">
                       Message
                     </label>
                     <textarea
+                      id="contact-message"
                       name="message"
                       placeholder="Tell me a little about it…"
                       rows={4}
@@ -202,6 +205,11 @@ const Contact: React.FC = () => {
                       </span>
                     </button>
                   </Magnetic>
+                  {error && (
+                    <p role="alert" className="-mt-4 text-sm text-black dark:text-white">
+                      {error}
+                    </p>
+                  )}
                 </motion.form>
               )}
             </AnimatePresence>
@@ -222,10 +230,11 @@ interface FieldProps {
 
 const Field: React.FC<FieldProps> = ({ label, name, type, placeholder, required }) => (
   <div className="flex flex-col gap-3">
-    <label className="font-mono text-[10px] uppercase tracking-[0.35em] text-neutral-500 dark:text-neutral-400">
+    <label htmlFor={`contact-${name}`} className="font-mono text-[10px] uppercase tracking-[0.35em] text-neutral-500 dark:text-neutral-400">
       {label}
     </label>
     <input
+      id={`contact-${name}`}
       name={name}
       type={type}
       required={required}

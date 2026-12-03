@@ -4,6 +4,8 @@ import { ArrowUpRight } from 'lucide-react';
 import ScrollReveal from './ui/scroll-reveal';
 import ScrollTextReveal from './ui/scroll-text-reveal';
 import { Em } from './ui/emphasis';
+import SectionHeading from './ui/section-heading';
+import { GRID, GUTTER } from '../lib/grid';
 import { PROFILE_IMAGE, PROFILE_NAME, PORTRAIT_CROP } from '../constants/profile';
 
 /* Plain-spoken, humble copy — the person, not the tooling. */
@@ -43,29 +45,26 @@ const ProfileHeader: React.FC = () => {
         style={{ backgroundImage: GRAIN }}
       />
 
-      {/* ───────── ACT 1 — the intro (face + plain bio) ───────── */}
-      <div ref={introRef} className="relative z-10 mx-auto max-w-[1300px] px-6 pb-24 pt-40 md:px-10 md:pb-32 md:pt-56 lg:px-16">
-        <ScrollReveal blur={false}>
-          <h2 className="font-display text-[18vw] font-bold leading-[0.95] tracking-tighter sm:leading-[0.9] md:text-[9rem] md:leading-[0.85]">
-            Hey.
-          </h2>
-        </ScrollReveal>
+      {/* ───────── ACT 1 — the intro (face + plain bio), on the layout grid ─────────
+          cols 1-4 bio · cols 5-8 photo (centred on the page) · cols 9-12 copy */}
+      <div ref={introRef} className={`relative z-10 pb-24 pt-40 md:pb-32 md:pt-56 ${GUTTER}`}>
+        <SectionHeading eyebrow="About">Hey.</SectionHeading>
 
-        <div className="mt-12 grid grid-cols-1 items-center gap-y-12 md:mt-16 lg:grid-cols-12 lg:gap-x-10">
+        <div className={`${GRID} mt-12 items-center gap-y-12 md:mt-16`}>
           {/* Left copy */}
-          <div className="lg:col-span-3 lg:self-end">
+          <div className="col-span-full lg:col-span-4 lg:self-end">
             <ScrollReveal delay={0.1}>
-              <p className="max-w-xs text-lg font-medium leading-relaxed md:text-xl">{INTRO_LEFT}</p>
+              <p className="max-w-xs text-lg font-medium leading-relaxed md:text-xl lg:max-w-none">{INTRO_LEFT}</p>
             </ScrollReveal>
           </div>
 
           {/* Portrait — hidden on mobile (the hero already shows the face; a second
               copy here reads as a duplicate). Desktop keeps it as the travel target. */}
-          <div className="hidden lg:col-span-5 lg:block">
+          <div className="hidden lg:col-span-4 lg:col-start-5 lg:block">
             <ScrollReveal blur={false}>
               <div
                 id="about-portrait-slot"
-                className="relative mx-auto aspect-square w-full max-w-[480px] overflow-hidden"
+                className="relative aspect-square w-full overflow-hidden"
               >
                 {/* parallax on a wrapper: framer's inline transform would
                     otherwise override the crop's zoom on the image */}
@@ -87,7 +86,7 @@ const ProfileHeader: React.FC = () => {
 
           {/* Right copy + CTA — right-aligned on mobile to balance the left intro
               paragraph; reverts to left-aligned from lg up. */}
-          <div className="lg:col-span-4">
+          <div className="col-span-full lg:col-span-4 lg:col-start-9">
             <div className="flex flex-col items-end gap-6 text-right lg:items-start lg:text-left">
               <ScrollReveal delay={0.15}>
                 <p className="text-base leading-relaxed text-neutral-500 dark:text-neutral-400 md:text-lg">
@@ -124,12 +123,14 @@ const ProfileHeader: React.FC = () => {
       {/* ───────── ACT 2 — pinned belief reveal ───────── */}
       <div ref={pinRef} className="relative z-10 h-[230vh]">
         <div className="sticky top-0 flex h-screen items-center justify-center overflow-hidden">
-          <div className="absolute left-6 top-[20vh] flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.5em] text-neutral-400 dark:text-neutral-600 md:left-16">
+          <div className="absolute left-6 top-[20vh] flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.5em] text-neutral-600 dark:text-neutral-400 md:left-12">
             <span className="h-px w-8 bg-current" />
             What I believe
           </div>
 
-          <div className="mx-auto max-w-5xl px-6 md:px-10">
+          <div className={`w-full ${GUTTER}`}>
+            {/* cols 2-11, centred */}
+            <div className={GRID}><div className="col-span-full lg:col-span-10 lg:col-start-2">
             <ScrollTextReveal
               text={MANIFESTO}
               progress={pinProgress}
@@ -137,6 +138,7 @@ const ProfileHeader: React.FC = () => {
               baseOpacity={0.1}
               className="text-center font-display text-[7.5vw] font-medium leading-[1.18] tracking-tight sm:text-4xl md:text-5xl lg:text-[3.6rem]"
             />
+            </div></div>
           </div>
 
           <motion.div

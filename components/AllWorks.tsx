@@ -61,7 +61,7 @@ const AllWorks: React.FC = () => {
           variants={container}
           initial="hidden"
           animate="show"
-          className="mt-14 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 md:mt-20 lg:grid-cols-3 md:gap-x-8 md:gap-y-14"
+          className="mt-14 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 md:mt-20 lg:grid-cols-3 md:gap-x-6 md:gap-y-14"
         >
           {PROJECTS.map((p) => (
             <ProjectCard key={p.slug} p={p} reduce={reduce} />

@@ -28,12 +28,12 @@ interface Honor {
 }
 
 const HONORS: Honor[] = [
-  { n: '01', rank: 'Hackathon Winner', sub: '2nd Runner-Up', event: 'Kroolo', year: '2025', img: '/FutureOfWork01.jpg', fit: 'cover' },
-  { n: '02', rank: 'Top 10 Finalist', event: '0x.day Hacksday', year: '2024', img: '/0xday1.JPG', fit: 'cover' },
-  { n: '03', rank: 'Top 105 · National', event: 'Google Solution Challenge', year: '2025', img: '/googlesolchallenge.png', fit: 'contain' },
-  { n: '04', rank: 'Finalist', event: 'Aventus 2.0 Hackathon', year: '2024', img: '/aventus1.jpg', fit: 'cover' },
+  { n: '01', rank: '2nd Runner-Up', event: 'Future of Work Hackathon · Kroolo', year: '2025', img: '/FutureOfWork01.jpg', fit: 'cover' },
+  { n: '02', rank: 'Top 10 Finalist', event: '0x.day Hacksday · 150 teams', year: '2024', img: '/0xday1.JPG', fit: 'cover' },
+  { n: '03', rank: 'Top 105 of 64,000+', event: 'Google Solution Challenge', year: '2025', img: '/googlesolchallenge.png', fit: 'contain' },
+  { n: '04', rank: 'Finalist', event: 'Aventus 2.0 Hackathon · DSCE Bengaluru', year: '2024', img: '/aventus1.jpg', fit: 'cover' },
   { n: '05', rank: 'Regional Prefinalist', event: 'Youth Talk', year: '2024', img: '/youthtalkimage.png', fit: 'cover' },
-  { n: '06', rank: 'Top 10', event: 'Unisys Innovation Program', year: '2025', img: '/unisysinnovationprogram.png', fit: 'contain' },
+  { n: '06', rank: 'Top 10', event: 'Unisys Innovation Program Y16', year: '2025', img: '/unisysinnovationprogram.png', fit: 'contain' },
   { n: '07', rank: 'Placed', sub: 'Campus Placement', event: 'Kaar Technologies', year: '2026', img: '/jubliation.JPG', fit: 'cover' },
 ];
 
@@ -81,7 +81,7 @@ const Achievements: React.FC = () => {
           Recognition.
         </SectionHeading>
         <p className="mx-auto mt-6 max-w-md text-base leading-relaxed text-neutral-500 md:text-lg">
-          National and global hackathons — the ones that made the cut.
+          Hackathons I placed in, programs I was picked for, and my campus placement.
         </p>
       </div>
 

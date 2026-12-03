@@ -9,7 +9,7 @@ import { useDocumentMeta } from '../hooks/useDocumentMeta';
 /* ─────────────────────────────────────────────────────────────
  * AuraPage — the bespoke case study for AURA, replacing the
  * generic ProjectPage at #/work/aura. AURA has material the
- * two-column prose schema can't carry: a 58-tool action space,
+ * two-column prose schema can't carry: a 50+ tool action space,
  * the perceive→act→verify loop, the hard-block safety matrix,
  * and a live download.
  *
@@ -21,13 +21,12 @@ import { useDocumentMeta } from '../hooks/useDocumentMeta';
  * index.html) has no token for it, so `bg-blood` would render
  * nothing at all.
  *
- * Every claim below is checked against aura-live-mcp/site/README.md
- * §"Accuracy rules" — same Wi-Fi only (TURN isn't configured, so
- * never "from anywhere"), perception is local but the BYOK model
- * still receives what it needs, "free" never "open source", and
- * "no AURA server in the path" never a bare "no backend". Version
- * and APK size are deliberately NOT hardcoded — they go stale;
- * the download site updates itself.
+ * Claims follow the AURA README (github.com/Dinesh210805/aura-android-use)
+ * and the resume master (Nov 2026): "50+ tools"; free and open source
+ * (AGPL-3.0); pairing works on the same network or over Tailscale, never
+ * "from anywhere"; perception is local but the user's chosen model still
+ * sees what it needs, so say "no AURA server sees your content", never a
+ * bare "no backend". Version and APK size are NOT hardcoded; they go stale.
  * ───────────────────────────────────────────────────────────── */
 
 const GRAIN =
@@ -35,21 +34,17 @@ const GRAIN =
 
 const BLOOD = '#A31621';
 
-const SITE = 'https://dinesh210805.github.io/aura-app/';
-const INSTALL_GUIDE = 'https://dinesh210805.github.io/aura-app/download.html';
-const MCP_DOCS = 'https://dinesh210805.github.io/aura-app/mcp.html';
-const RELEASES = 'https://github.com/Dinesh210805/aura-releases/releases';
+const SITE = 'https://aura-android-use.vercel.app/';
+const INSTALL_GUIDE = 'https://aura-android-use.vercel.app/download';
+const MCP_DOCS = 'https://aura-android-use.vercel.app/mcp-tools';
+const SOURCE = 'https://github.com/Dinesh210805/aura-android-use';
+const RELEASES = 'https://github.com/Dinesh210805/aura-android-use/releases/latest';
 
 /* Demo footage is streamed from the AURA site rather than copied into
- * public/ — the four clips are ~60 MB, which has no business sitting in
- * this repo or in a Vercel deployment. GitHub Pages answers range
- * requests (verified 206), so seeking works.
- *
- * Nothing is autoplayed: three portrait clips firing on scroll would
- * pull ~55 MB unasked. Each card loads metadata only, and the `#t=0.1`
- * fragment makes the browser paint the first frame as a stand-in poster
- * (there are no real poster images to point at). */
-const MEDIA = 'https://dinesh210805.github.io/aura-app/assets/media/';
+ * public/; the clips are tens of MB. That host answers range requests
+ * (206), so seeking works. Nothing autoplays: each card loads metadata
+ * only and shows the site's own poster jpg (same name as the clip). */
+const MEDIA = 'https://aura-android-use.vercel.app/media/';
 
 interface Demo {
   file: string;
@@ -93,40 +88,39 @@ const DEMOS: Demo[] = [
     portrait: true,
   },
   {
-    file: 'mcp.mp4',
+    file: 'mcp-instagram.mp4',
     kind: 'For developers',
-    title: 'A laptop driving a real phone',
-    said: 'Pair once, then let an MCP client see and drive the handset.',
+    title: 'Claude on a laptop, driving a real phone',
+    said: 'Use the AURA MCP server, open Instagram and share my latest post to the story.',
     body:
-      'Claude Code, Cursor or Copilot reaching a physical Android device over the encrypted local link — the same 58 tools, through the same safety gate.',
-    tools: ['connect_device', 'perceive_screen', 'tap', 'type_text'],
+      'Claude runs on the laptop and works the phone through AURA over the local network. It checks the device, opens Instagram, reads the screen and taps through to the story, using the same tools and the same safety checks as the app.',
+    tools: ['get_device_status', 'launch_app', 'read_screen', 'tap', 'perceive_screen'],
     portrait: false,
   },
 ];
 
 const container: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.08 } } };
 
-/* The real MCP surface, in the app's own order. 58 tools — this is
- * the count the app, the site and the store listing all quote. */
+/* The tool list as the AURA README groups it (Nov 2026). The README
+ * calls it "50+ tools"; some names cover variants (tap = single, double,
+ * long press). */
 const TOOLS = [
-  'perceive_screen', 'get_ui_tree', 'get_screenshot', 'watch_device_events',
-  'request_screen_capture_permission', 'tap', 'tap_text', 'double_tap', 'long_press',
-  'swipe', 'scroll_up', 'scroll_down', 'scroll_left', 'scroll_right', 'scroll_to',
-  'scroll_to_element', 'type_text', 'press_enter', 'press_home', 'press_back',
-  'open_recent_apps', 'launch_app', 'lookup_app', 'list_app_deeplinks', 'resolve_deeplink',
-  'open_deeplink', 'system_intent', 'resolve_contact', 'find_files', 'open_file',
-  'browser_open', 'browser_read', 'browser_act', 'browser_find', 'browser_extract',
-  'browser_tabs', 'browser_wait', 'browser_screenshot', 'browser_upload', 'browser_handoff',
-  'browser_close', 'web_search', 'read_notifications', 'notification_action',
-  'dismiss_notification', 'get_media_sessions', 'media_control', 'volume_up', 'volume_down',
-  'mute', 'get_device_status', 'connect_device', 'validate_action', 'verify_action',
-  'wait_for', 'get_usage_guide', 'end_session', 'echo',
+  'perceive_screen', 'read_screen', 'get_screenshot', 'watch_device_events', 'get_device_status',
+  'tap', 'swipe', 'scroll', 'type_text', 'press_enter', 'set_value', 'clipboard',
+  'press_key', 'launch_app', 'lookup_app',
+  'list_app_deeplinks', 'resolve_deeplink', 'open_deeplink', 'system_intent',
+  'browser_open', 'browser_read', 'browser_act', 'browser_extract', 'browser_find', 'browser_wait',
+  'browser_tabs', 'browser_upload', 'browser_handoff', 'browser_screenshot', 'browser_close',
+  'read_notifications', 'notification_action', 'dismiss_notification', 'get_media_sessions',
+  'media_control', 'volume',
+  'resolve_contact', 'find_files', 'open_file',
+  'verify_action', 'wait_for', 'end_session', 'web_search',
 ];
 
 const FACTS: { k: string; v: string }[] = [
-  { k: 'Action space', v: '58 tools' },
-  { k: 'Perception', v: 'On device' },
-  { k: 'Price', v: 'Free · no account' },
+  { k: 'Action space', v: '50+ tools' },
+  { k: 'Installed on', v: '539 devices, 64 countries' },
+  { k: 'Licence', v: 'Free, open source (AGPL)' },
   { k: 'Requires', v: 'Android 8.0+' },
 ];
 
@@ -135,13 +129,13 @@ const CAPABILITIES: { title: string; body: string; tags: string[] }[] = [
     title: 'It sees the whole screen',
     body:
       "Maps, games, web views, custom-drawn buttons — if it's visible, AURA can find it and act on it. Detection and text recognition run locally, so no app has to build support in for it to work.",
-    tags: ['perceive_screen', 'get_ui_tree', 'tap_text'],
+    tags: ['perceive_screen', 'read_screen', 'tap'],
   },
   {
     title: 'It types where automation normally dies',
     body:
       'Rapido, Swiggy and Uber are React Native or Flutter — no standard Android text field, so ordinary automation types into nothing and silently fails. AURA ships its own invisible keyboard, switches to it only to enter your text, then switches straight back.',
-    tags: ['type_text', 'press_enter', 'scroll_to_element'],
+    tags: ['type_text', 'press_enter', 'set_value'],
   },
   {
     title: 'One call, not ten taps',
@@ -152,8 +146,8 @@ const CAPABILITIES: { title: string; body: string; tags: string[] }[] = [
   {
     title: 'Bring your own brain',
     body:
-      'Pick Groq, OpenRouter or Google Gemini and paste your own key — stored encrypted on the phone, sent only to the provider you chose. No AURA account, no subscription, no AURA server in the path.',
-    tags: ['Groq', 'OpenRouter', 'Gemini'],
+      'Pick Gemini, Claude, OpenAI, Groq, OpenRouter or another provider and paste your own key. It is stored encrypted on the phone and sent only to the provider you chose. No subscription, and no AURA server sees your content.',
+    tags: ['Gemini', 'Claude', 'OpenAI', 'Groq'],
   },
   {
     title: 'It answers without opening anything',
@@ -210,7 +204,7 @@ const SAFETY: { tag: string; title: string; body: string; hard: boolean }[] = [
     hard: false,
     title: 'One gate, no side doors',
     body:
-      'All 58 tools pass the same checkpoint — permission, policy, audit log. There is no path that skips it, including for the AI’s own calls.',
+      'Every tool passes the same checkpoint: permission, policy, audit log. There is no path that skips it, including for the AI’s own calls.',
   },
   {
     tag: 'Human in the loop',
@@ -247,8 +241,8 @@ const Label: React.FC<{ n: string; children: React.ReactNode }> = ({ n, children
 );
 
 /* One demo: real footage, the sentence that started it, and the tools the
- * run actually used. Click-to-play — the overlay is our own because a
- * paused <video> with no poster reads as a broken frame. */
+ * run used. Click-to-play: the overlay puts a clear play button on the
+ * poster frame. */
 const DemoCard: React.FC<{ d: Demo }> = ({ d }) => {
   const ref = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
@@ -262,8 +256,8 @@ const DemoCard: React.FC<{ d: Demo }> = ({ d }) => {
 
   return (
     <div className="group">
-      {/* True source ratios — the phone captures are 1080×2414 and the
-          developer clip is 1920×1080. Anything rounder (9/16, 16/10) would
+      {/* True source ratios — the phone captures are 540×1208 and the
+          developer clip is 1280×720. Anything rounder (9/16, 16/10) would
           make object-cover crop real content out of the frame. */}
       <div
         className={`relative overflow-hidden rounded-3xl bg-black ${
@@ -272,7 +266,8 @@ const DemoCard: React.FC<{ d: Demo }> = ({ d }) => {
       >
         <video
           ref={ref}
-          src={`${MEDIA}${d.file}#t=0.1`}
+          src={`${MEDIA}${d.file}`}
+          poster={`${MEDIA}${d.file.replace(/\.mp4$/, '.jpg')}`}
           preload="metadata"
           playsInline
           loop
@@ -342,7 +337,7 @@ const AuraPage: React.FC = () => {
 
   useDocumentMeta(
     'AURA — On-Device AI Agent | Dinesh Kumar C',
-    'AURA is a shipped Android assistant that sees your screen and works your real apps — 58 on-device tools, your own AI key, banking apps blocked by default.'
+    'AURA is an open-source Android agent that sees your screen and uses your apps for you. 50+ tools, your own AI key, installed on 539 devices in 64 countries.'
   );
 
   return (
@@ -379,7 +374,7 @@ const AuraPage: React.FC = () => {
                 aria-hidden
               />
               <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-neutral-500 dark:text-neutral-400">
-                Shipped · live on Android
+                Open source · live on Android
               </span>
             </div>
 
@@ -395,7 +390,7 @@ const AuraPage: React.FC = () => {
             <p className="mt-6 max-w-3xl font-display text-2xl font-medium leading-tight tracking-tight md:text-4xl">
               Talk to your phone.
               <br />
-              It <span className="italic">actually</span> does it.
+              It does the <span className="italic">rest</span>.
             </p>
           </div>
         </ScrollReveal>
@@ -435,9 +430,11 @@ const AuraPage: React.FC = () => {
               </a>
 
               <p className="mt-5 font-mono text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
-                Free · no account · Android 8.0+
+                Free and open source · Android 8.0+
                 <br />
-                Direct install — not on the Play Store yet.
+                Direct install, not on the Play Store yet.
+                <br />
+                Device count is from AURA&apos;s install console, Nov 2026.
               </p>
 
               <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[11px]">
@@ -464,6 +461,14 @@ const AuraPage: React.FC = () => {
                   className="inline-flex cursor-none items-center gap-1 underline-offset-4 hover:underline"
                 >
                   Releases <ArrowUpRight size={12} />
+                </a>
+                <a
+                  href={SOURCE}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex cursor-none items-center gap-1 underline-offset-4 hover:underline"
+                >
+                  Source code <ArrowUpRight size={12} />
                 </a>
               </div>
             </div>
@@ -610,17 +615,17 @@ const AuraPage: React.FC = () => {
             <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
               <div className="md:col-span-5">
                 <h2 className="font-display text-[22vw] font-bold leading-[0.8] tracking-tighter md:text-[12rem]">
-                  58
+                  50+
                 </h2>
                 <p className="mt-4 font-display text-xl font-medium tracking-tight md:text-2xl">
-                  things it can actually do.
+                  things it can do on your phone.
                 </p>
               </div>
               <div className="md:col-span-7">
                 <p className="text-base leading-relaxed text-neutral-600 dark:text-neutral-400 md:text-lg">
-                  Not 58 phrases it recognises — 58 tools it can call, in any order,
-                  checking the screen between each one. This is the full surface, and it is
-                  the same surface a developer gets over MCP.
+                  Each one is a real action the model can call, in any order, with a fresh
+                  look at the screen in between. Here they are as the AURA README lists them.
+                  A developer gets the same set over MCP.
                 </p>
                 <div className="mt-8 flex flex-wrap gap-1.5">
                   {TOOLS.map((t) => (
@@ -747,11 +752,10 @@ const AuraPage: React.FC = () => {
               </div>
               <div className="md:col-span-6">
                 <p className="text-base leading-relaxed text-neutral-600 dark:text-neutral-400 md:text-lg">
-                  Pair once with a 6-digit PIN and Claude Code, Claude Desktop, Cursor or
-                  Copilot can drive the handset directly over an encrypted peer-to-peer link
-                  on your local network — no root and no ADB required for core control. Same
-                  58 tools, same safety gate. The intelligence lives wherever you point it;
-                  the phone just exposes real capabilities to use.
+                  Install the aura-mcp-connect bridge on your computer and pair once with a
+                  6-digit PIN. Claude Code, Cursor or any other MCP client can then drive the
+                  phone over an encrypted link on the same network, or over Tailscale when
+                  you are away. No root and no ADB. Same tools, same safety checks as the app.
                 </p>
                 <a
                   href={MCP_DOCS}
@@ -804,8 +808,8 @@ const AuraPage: React.FC = () => {
               Give it something to do.
             </h2>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400 md:text-lg">
-              Free, no account, about five minutes to set up — including the permission
-              screens Android makes you find yourself.
+              Free and open source. Setup takes about five minutes, most of it on the
+              permission screens Android makes you find yourself.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-5">
               <a

@@ -106,25 +106,27 @@ const ProjectPage: React.FC<{ slug: string }> = ({ slug }) => {
                 </p>
                 <p>{p.year}</p>
               </div>
-              <div>
-                <p className="mb-1 text-[10px] uppercase tracking-[0.3em] text-neutral-400 dark:text-neutral-600">
-                  Links
-                </p>
-                <div className="flex gap-4">
-                  {p.links.map((l) => (
-                    <a
-                      key={l.href}
-                      href={l.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
-                    >
-                      {l.label}
-                      <ArrowUpRight size={13} />
-                    </a>
-                  ))}
+              {p.links.length > 0 && (
+                <div>
+                  <p className="mb-1 text-[10px] uppercase tracking-[0.3em] text-neutral-400 dark:text-neutral-600">
+                    Links
+                  </p>
+                  <div className="flex gap-4">
+                    {p.links.map((l) => (
+                      <a
+                        key={l.href}
+                        href={l.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
+                      >
+                        {l.label}
+                        <ArrowUpRight size={13} />
+                      </a>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </ScrollReveal>
 
@@ -178,7 +180,7 @@ const ProjectPage: React.FC<{ slug: string }> = ({ slug }) => {
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: '-80px' }}
-            className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 md:gap-x-8 md:gap-y-14"
+            className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 md:gap-x-6 md:gap-y-14"
           >
             {others.map((o) => (
               <ProjectCard key={o.slug} p={o} reduce={reduce} />

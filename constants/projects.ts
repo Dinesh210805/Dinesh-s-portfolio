@@ -1,7 +1,8 @@
 /* Single source of truth for project content.
- * Consumed by the featured grid (home), the all-work page, and the
- * per-project detail pages. Content is text-only for now (screenshots
- * added later). Drawn from the project docs. */
+ * Used by the featured grid (home), the all-work page and the per-project
+ * detail pages. Facts come from the resume master (checked against the
+ * project code on 29 Nov 2026). Change a number here and in index.html
+ * (JSON-LD) together. */
 
 export interface ProjectSection {
   heading: string;
@@ -39,48 +40,55 @@ export const PROJECTS: ProjectData[] = [
     featured: true,
     color: '#4338CA',
     cover: '/auracoverimage.jpeg',
-    tagline: 'Talk to your phone. It actually does it.',
+    tagline: 'Talk to your phone. It does the rest.',
     summary:
-      'A shipped Android assistant that sees your screen and works your real apps — 58 on-device tools, no integrations, no account, and the same phone doubles as an MCP server for developers.',
+      'An open-source Android agent that sees your screen and uses your apps for you, from voice or text. It has 50+ tools, runs on your own AI key, and turns the phone into an MCP server for Claude Code or Cursor. Installed on 539 devices in 64 countries.',
     stack: [
       'Kotlin',
       'Jetpack Compose',
+      'Koog',
       'MCP',
-      'WebRTC / DTLS',
       'ONNX · YOLOv8',
       'ML Kit OCR',
+      'WebRTC',
       'Gemini Live',
     ],
     links: [
-      { label: 'Website', href: 'https://dinesh210805.github.io/aura-app/' },
-      { label: 'Download', href: 'https://dinesh210805.github.io/aura-app/download.html' },
-      { label: 'Releases', href: 'https://github.com/Dinesh210805/aura-releases/releases' },
+      { label: 'Website', href: 'https://aura-android-use.vercel.app/' },
+      { label: 'Source', href: 'https://github.com/Dinesh210805/aura-android-use' },
+      { label: 'Download', href: 'https://github.com/Dinesh210805/aura-android-use/releases/latest' },
     ],
     sections: [
       {
         heading: 'The premise',
         body: [
-          'Phones are the most capable computers most people carry around, yet most agents still treat them like a screen to scrape from a distance. AURA starts from a different assumption: give the AI a proper seat on the device itself, instead of poking at it from outside.',
+          'Phones are the computers most people carry, yet most AI agents still work them from the outside, through a cable or a cloud. AURA lives on the phone itself and uses apps the way you do: it looks at the screen, taps, types and checks what happened.',
         ],
       },
       {
-        heading: 'Legacy — the LangChain control plane',
+        heading: 'The first version',
         body: [
-          'The first version lived in the cloud — a voice-controlled, multi-agent system on a LangGraph ReAct architecture (LLaMA via Groq, with Gemini and Google ADK). It could see the screen through a Set-of-Marks pipeline (YOLOv8 plus OCR), plan a route through the UI, and act on it, tap by tap.',
-          'OPA/Rego safety policies and a reflexion-retry loop held it together, with routing across three model providers for cost and uptime. It worked — but it depended on the cloud and a fairly fragile accessibility bridge.',
+          'AURA started in the cloud as a voice-controlled multi-agent system on LangGraph, with LLaMA via Groq and Gemini. It read the screen with YOLOv8 and OCR, planned a route through the UI and acted on it one tap at a time.',
+          'OPA/Rego safety policies and a retry loop kept it in check, and it switched between three model providers for cost and uptime. It worked, but it depended on the cloud and on a fragile bridge to the phone.',
         ],
       },
       {
-        heading: 'The pivot — everything on the phone',
+        heading: 'Moving it onto the phone',
         body: [
-          'The current version flips that. AURA runs on the device in Kotlin: it reads the screen locally, drives real apps, and exposes 58 tools to the model you choose. You bring your own provider key — Groq, OpenRouter or Gemini — stored encrypted on the handset. There is no AURA account and no AURA server in the path.',
-          'The same tool surface is also an MCP server. Pair a laptop once with a 6-digit PIN over the local network and Claude Code, Cursor or Copilot can drive a real handset directly, through the same safety gate.',
+          'The current version is a Kotlin app built on Koog. It runs a perceive, act, verify loop: it reads the screen with the accessibility tree plus an on-device YOLOv8 icon detector and OCR, picks a numbered element (never raw coordinates), acts, then looks again. A guard stops it from acting before it has looked, catches loops, and won\'t let it report a task as done until the screen confirms it.',
+          'You bring your own key for Gemini, Claude, OpenAI, Groq, OpenRouter and others. The same tools are exposed through an MCP server inside the app, so Claude Code or Cursor on your laptop can drive the phone over an encrypted link on your local network after a one-time PIN pairing.',
         ],
       },
       {
-        heading: 'Why it matters',
+        heading: 'Safety',
         body: [
-          "Perception runs on the phone, so it is fast and it works on apps nobody built an integration for. Every action is followed by a fresh look at the screen — if it didn't change the way it expected, that's a failure, not a success to report and move on from.",
+          'Banking and authenticator apps are blocked, PIN and password entry is refused, destructive actions need your confirmation, and every tool call is logged on the device.',
+        ],
+      },
+      {
+        heading: 'Where it is now',
+        body: [
+          'AURA is open source under AGPL. Since the first public release in July 2026 it has been installed on 539 devices in 64 countries, running Android 8.1 to 17. 485 of those devices were active in the last 30 days (install console, 29 Nov 2026).',
         ],
       },
     ],
@@ -94,22 +102,36 @@ export const PROJECTS: ProjectData[] = [
     featured: true,
     color: '#C2410C',
     cover: '/GravitycARgocoverphoto.png',
-    tagline: 'Packing plans that hold up in the real world.',
+    tagline: 'Container load plans a loading crew can follow.',
     summary:
-      "A constraint-aware container-loading optimizer that turns raw cargo data into packing plans that are safer and denser — and hold up once they leave the spreadsheet.",
-    stack: ['Python', 'Flask', 'Genetic Algorithm', 'Plotly 3D', 'Unity AR', 'OSRM'],
-    links: [{ label: 'GitHub', href: 'https://github.com/Dinesh210805/GravitycARgo' }],
+      'A container-loading optimiser. Give it a cargo list and it works out where every box goes, respecting weight limits, fragility, stacking and unloading order, then shows the plan in 3D and in AR.',
+    stack: ['Python', 'Flask', 'Genetic Algorithm', 'Three.js', 'Flutter', 'Unity AR', 'OSRM'],
+    // The GitHub repo is private for now; add { label: 'GitHub', ... } back when it is public.
+    links: [],
     sections: [
       {
-        heading: 'About',
+        heading: 'What it does',
         body: [
-          "Feed it a CSV or Excel sheet of cargo, and GravitycARgo works out a packing plan that's practical, not just mathematically tidy. It accounts for weight limits, fragility, stackability, load-bearing capacity, and even the temperature along the route.",
+          'Upload a CSV or Excel cargo list and pick a container. GravitycARgo plans the load while checking payload, load-bearing limits, fragility, base support, centre of gravity and multi-stop unloading order. A separate validator re-checks every plan, so a bug in the planner can\'t approve its own output.',
         ],
       },
       {
         heading: 'Results',
         body: [
-          "A random-key genetic algorithm gets there — 77.9% mean fill, zero hard violations. Plans export to 3D and Unity AR, so the handoff from planner to the person actually loading the truck is something you can walk around, not just read.",
+          'A random-key genetic algorithm reaches 77.9% average fill on the 35 standard Bischoff & Ratcliff benchmark cases, with zero hard violations. It also packed a real 144-unit, three-drop road manifest in full.',
+        ],
+      },
+      {
+        heading: 'The build',
+        body: [
+          'A versioned Flask API with JWT auth, job tracking, fleet splitting and PDF export. One JSON plan format feeds a Three.js viewer, a Flutter app and a Unity AR view. About 33,500 lines of code and 422 automated tests.',
+          'The first version used Gemini to tune the optimiser for each manifest. Version 2 replaced that with fixed scoring, and now uses an LLM offline to suggest new placement rules, which are sandboxed, benchmarked and kept only after a human reviews them.',
+        ],
+      },
+      {
+        heading: 'Recognition',
+        body: [
+          'Top 105 of 64,000+ entries in the Google Solution Challenge 2025, Top 10 in the Unisys Innovation Program, 2nd runner-up at the Future of Work hackathon, and Top 10 at 0x.day Hacksday.',
         ],
       },
     ],
@@ -123,22 +145,23 @@ export const PROJECTS: ProjectData[] = [
     featured: true,
     color: '#0F766E',
     cover: '/staybotcoverphoto.png',
-    tagline: 'One agent, fifteen tools, real bookings.',
+    tagline: 'One agent, fourteen tools, from question to booking.',
     summary:
-      'A travel assistant built around one LangGraph ReAct agent, routing 15 specialized tools across 450+ stays and 4,500+ reviews to get from a question to a real booking.',
-    stack: ['FastAPI', 'LangGraph', 'Groq', 'Pinecone', 'SQLAlchemy', 'Next.js'],
+      'A travel booking assistant built on one LangGraph agent. It searches 450 stays in Bangkok, London and Cape Town, remembers what you like, and books the one you pick.',
+    stack: ['FastAPI', 'LangGraph', 'Groq', 'Pinecone', 'SQLAlchemy', 'Next.js', 'Docker'],
     links: [{ label: 'GitHub', href: 'https://github.com/Dinesh210805/StayBot' }],
     sections: [
       {
-        heading: 'About',
+        heading: 'How it works',
         body: [
-          'One LangGraph ReAct agent (LLaMA 3.3-70B via Groq) does the routing — across Pinecone semantic search, SQLAlchemy filtering, a stateful booking engine, and memory that persists per user — over 450+ listings and 4,500+ reviews.',
+          'One LangGraph ReAct agent chooses between 14 tools: semantic search in Pinecone combined with SQL filters, a booking engine that keeps state, saved preferences, weather, places and web search.',
+          'To keep tool calling reliable, each turn only shows the model the tools that match what the user is asking for.',
         ],
       },
       {
-        heading: 'Built to stay up',
+        heading: 'Keeping it up and safe',
         body: [
-          'Multi-key Groq rotation with cooldowns keeps it responsive when rate limits hit, and an admin layer gives visibility into latency, token usage, and which tools actually get used.',
+          'Groq API keys rotate with cooldowns when a rate limit hits. Input is sanitised, endpoints are rate-limited, and tests cover prompt injection, SQL injection and LIKE-wildcard attacks. An admin view tracks latency, token use and error rate.',
         ],
       },
     ],
@@ -152,23 +175,23 @@ export const PROJECTS: ProjectData[] = [
     featured: true,
     color: '#15803D',
     cover: '/ecobot.png',
-    tagline: 'Tell it, show it, or say it — one clean answer.',
+    tagline: 'Type it, snap it or say it. Find out which bin it goes in.',
     summary:
-      'A multimodal waste-classification backend — describe it, photograph it, or say it out loud, and a fine-tuned model plus a 4-stage RAG pipeline hands back one clean, structured answer.',
-    stack: ['FastAPI', 'QLoRA', 'LLaMA 3', 'ChromaDB', 'Groq', 'Gemini API'],
+      'A waste-sorting assistant. Describe an item, photograph it or say it out loud, and EcoBot tells you its category, the bin colour, how to dispose of it and where.',
+    stack: ['FastAPI', 'QLoRA', 'LLaMA 3 8B', 'ChromaDB', 'Groq', 'Gemini API'],
     links: [{ label: 'GitHub', href: 'https://github.com/Dinesh210805/EcoBot' }],
     sections: [
       {
-        heading: 'About',
+        heading: 'What you get',
         body: [
-          'Describe an item, photograph it, or just say what it is — EcoBot answers with the bin colour, disposal steps, a safety note, an environmental fact, and nearby facilities, all in one structured response.',
+          'One structured answer: the waste category, bin colour, disposal steps and nearby facilities by pincode. Text, photo and voice input all lead to the same answer format.',
         ],
       },
       {
-        heading: 'The engine',
+        heading: 'How it works',
         body: [
-          'Classification runs on a LLaMA 3 8B model fine-tuned with QLoRA (rank-16, on a single T4), behind a 4-stage pipeline — classify → ChromaDB → Exa fallback → response — across 550+ disposal guides, returning validated output over 7 waste categories.',
-          'Photos go through LLaMA 4 Scout; voice goes through Gemini 2.0 Flash.',
+          'A fixed classify, retrieve, respond pipeline. I chose it over an agent because it returns consistent JSON every time.',
+          'Classification uses LLaMA 3 8B fine-tuned with QLoRA (rank 16, on one T4 GPU) on 641 examples across 7 waste categories, with a larger Groq model as fallback. Retrieval searches disposal guides in ChromaDB and only uses a match above 0.70 similarity; below that it falls back to a live web search.',
         ],
       },
     ],
@@ -182,11 +205,12 @@ export const PROJECTS: ProjectData[] = [
     featured: false,
     color: '#6D28D9',
     cover: '/langlearncoverphoto.png',
-    tagline: 'Forty languages, taught from real video.',
+    tagline: 'Forty languages, with lessons made from YouTube videos.',
     summary:
-      "A 40+ language learning platform that locks its lesson output to a schema and translates voice-to-voice, right in the browser.",
-    stack: ['Flask', 'React', 'Groq', 'Web Speech API', 'YouTube Data API'],
+      'A language-learning web app for 40+ languages: translation with grammar and cultural notes, an AI tutor, eight exercise types by CEFR level, and lessons built from YouTube captions.',
+    stack: ['Flask', 'React', 'TypeScript', 'Groq', 'Web Speech API', 'Docker'],
     links: [
+      { label: 'Live', href: 'https://dinesh210805-langlearn.hf.space/' },
       {
         label: 'GitHub',
         href: 'https://github.com/Dinesh210805/Langlearn-Language-Translation-and-Learning-Tool',
@@ -194,15 +218,16 @@ export const PROJECTS: ProjectData[] = [
     ],
     sections: [
       {
-        heading: 'About',
+        heading: 'How it works',
         body: [
-          "Lessons come out as schema-enforced JSON, so all eight exercise types stay consistent, and translation runs voice-to-voice through the browser's native Speech API — no third-party speech-to-text bill.",
+          'The model\'s lessons are forced into a strict JSON format, and every service has a local fallback, so a bad model response doesn\'t break the page. Voice translation uses the browser\'s built-in speech API, so there is no speech-to-text bill.',
         ],
       },
       {
-        heading: 'Content pipeline',
+        heading: 'Lessons from YouTube',
         body: [
-          'A YouTube caption pipeline turns real video into vocabulary lists and grammar exercises, so the practice material stays current instead of canned.',
+          'Paste a YouTube link and LangLearn turns the captions into vocabulary and exercises. It tries manual captions first, then auto-generated ones, then a translation.',
+          'It runs on Hugging Face Spaces, deployed through CI.',
         ],
       },
     ],

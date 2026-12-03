@@ -19,7 +19,6 @@ import Contact from './components/Contact';
 import Footer from './components/Footer';
 import Cursor from './components/Cursor';
 import Preloader from './components/Preloader';
-import ScrollToTop from './components/ScrollToTop';
 import AllWorks from './components/AllWorks';
 import ProjectPage from './components/ProjectPage';
 import AuraPage from './components/AuraPage';
@@ -109,7 +108,6 @@ const App: React.FC = () => {
 
   return (
     <>
-      <div className="bg-noise" />
       <Cursor />
       
       {isLoading && <Preloader onStart={startHero} onLand={landC} onDone={finishIntro} />}
@@ -123,7 +121,7 @@ const App: React.FC = () => {
  * re-render every section. */
 const Page = React.memo(function Page({ name, slug }: { name: string; slug: string }) {
   return (
-      <div className="w-full bg-bone dark:bg-background selection:bg-accent selection:text-black">
+      <div className="w-full bg-bone dark:bg-background selection:bg-ember selection:text-black">
         <Navbar />
         <AlignGuides />
 
@@ -151,7 +149,6 @@ const Page = React.memo(function Page({ name, slug }: { name: string; slug: stri
           (slug === 'aura' ? <AuraPage /> : <ProjectPage slug={slug} />)}
 
         <Footer />
-        <ScrollToTop />
         <Analytics />
       </div>
   );

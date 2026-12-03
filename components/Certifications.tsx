@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import ScrollReveal from './ui/scroll-reveal';
 import SectionHeading from './ui/section-heading';
+import { GRID, GUTTER } from '../lib/grid';
 
 /* ─────────────────────────────────────────────────────────────
  * Certifications — a clean editorial ledger. One row per credential:
@@ -78,7 +79,7 @@ const CERTIFICATIONS: Cert[] = [
 const CertLogo: React.FC<{ slug: string; issuer: string }> = ({ slug, issuer }) => {
   const [failed, setFailed] = useState(false);
   return (
-    <div className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/90 shadow-[0_1px_2px_rgba(0,0,0,0.06)] sm:flex">
+    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/90 shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
       {failed ? (
         <span className="font-display text-sm font-bold text-black">{issuer.charAt(0)}</span>
       ) : (
@@ -107,13 +108,13 @@ const Certifications: React.FC = () => {
         style={{ backgroundImage: GRAIN }}
       />
 
-      <div className="relative z-10 w-full px-6 md:px-12">
+      <div className={`relative z-10 w-full ${GUTTER}`}>
         {/* Header */}
         <div className="mb-12 md:mb-16">
           <SectionHeading eyebrow="Certifications">Credentials.</SectionHeading>
           <ScrollReveal delay={0.2}>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-neutral-500 dark:text-neutral-400 md:text-lg">
-              Coursework and programs — each one links out to the verified certificate.
+              Courses and programs. Each one links to the certificate.
             </p>
           </ScrollReveal>
         </div>
@@ -121,21 +122,17 @@ const Certifications: React.FC = () => {
         {/* Ledger */}
         <ScrollReveal delay={0.1} blur={false}>
           <div className="border-t border-black/12 dark:border-white/12">
-            {CERTIFICATIONS.map((cert, i) => (
+            {CERTIFICATIONS.map((cert) => (
               <a
                 key={cert.id}
                 href={cert.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center gap-5 border-b border-black/12 py-7 transition-opacity duration-500 dark:border-white/12 md:gap-8 md:py-9"
+                className={`${GRID} group items-center border-b border-black/12 py-7 transition-opacity duration-500 dark:border-white/12 md:py-9`}
               >
-                <span className="w-6 shrink-0 font-mono text-xs text-neutral-400 dark:text-neutral-600">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-
                 <CertLogo slug={cert.slug} issuer={cert.issuer} />
 
-                <div className="min-w-0 flex-1">
+                <div className="col-span-2 min-w-0 md:col-span-5 lg:col-span-8">
                   <h3 className="font-display text-xl font-bold leading-tight tracking-tight md:text-3xl">
                     {cert.title}
                   </h3>
@@ -144,11 +141,11 @@ const Certifications: React.FC = () => {
                   </p>
                 </div>
 
-                <span className="hidden shrink-0 font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-500 dark:text-neutral-400 md:block">
+                <span className="hidden font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-500 dark:text-neutral-400 md:col-start-7 md:block lg:col-start-11">
                   {cert.date}
                 </span>
 
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-black/15 transition-all duration-500 group-hover:rotate-45 group-hover:border-transparent group-hover:bg-black group-hover:text-white dark:border-white/15 dark:group-hover:bg-white dark:group-hover:text-black">
+                <span className="col-start-4 grid h-10 w-10 place-items-center justify-self-end md:col-start-8 lg:col-start-12 rounded-full border border-black/15 transition-all duration-500 group-hover:rotate-45 group-hover:border-transparent group-hover:bg-black group-hover:text-white dark:border-white/15 dark:group-hover:bg-white dark:group-hover:text-black">
                   <ArrowUpRight size={16} />
                 </span>
               </a>

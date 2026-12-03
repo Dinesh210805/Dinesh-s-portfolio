@@ -39,7 +39,7 @@ const Works: React.FC = () => {
           <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <ScrollReveal delay={0.2}>
               <p className="max-w-lg text-base leading-relaxed text-neutral-500 dark:text-neutral-400 md:text-lg">
-                Selected projects, not a highlight reel — each one shipped, used, and still running.
+                Three of the five projects I’ve built. Open a card for the full write-up, or see them all.
               </p>
             </ScrollReveal>
 
@@ -65,7 +65,7 @@ const Works: React.FC = () => {
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: '-80px' }}
-          className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 md:grid-cols-3 md:gap-x-8 md:gap-y-14"
+          className="grid grid-cols-1 gap-x-4 gap-y-10 sm:grid-cols-2 md:grid-cols-3 md:gap-x-6 md:gap-y-14"
         >
           {FEATURED.slice(0, 3).map((p) => (
             <ProjectCard key={p.slug} p={p} reduce={reduce} />
