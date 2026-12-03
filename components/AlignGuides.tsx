@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { SHOW_ALIGN_GUIDES } from '../lib/dev';
+import { GRID, GUTTER } from '../lib/grid';
 
 /* Dev-only per-element alignment guides.
  *
@@ -80,7 +81,24 @@ const AlignGuides: React.FC = () => {
   }, [on]);
 
   if (!on) return null;
-  return <div ref={layerRef} aria-hidden className="pointer-events-none fixed inset-0 z-[9997]" />;
+  return (
+    <>
+      {/* layout columns (lib/grid.ts) */}
+      <div aria-hidden className={`pointer-events-none fixed inset-0 z-[9996] ${GUTTER}`}>
+        <div className={`${GRID} h-full`}>
+          {Array.from({ length: 12 }, (_, i) => (
+            <div
+              key={i}
+              className={`h-full border-x border-[rgba(221,49,35,0.35)] bg-[rgba(221,49,35,0.06)] ${
+                i >= 8 ? 'hidden lg:block' : i >= 4 ? 'hidden md:block' : ''
+              }`}
+            />
+          ))}
+        </div>
+      </div>
+      <div ref={layerRef} aria-hidden className="pointer-events-none fixed inset-0 z-[9997]" />
+    </>
+  );
 };
 
 export default AlignGuides;

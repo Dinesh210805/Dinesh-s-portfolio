@@ -1,152 +1,183 @@
 import React from 'react';
 import { motion, useReducedMotion, type Variants } from 'framer-motion';
-import { PROFILE_IMAGE, PROFILE_NAME } from '../constants/profile';
-import { ageLabel } from '../lib/age';
+import { PROFILE_IMAGE, PROFILE_NAME, PORTRAIT_CROP } from '../constants/profile';
+import { age } from '../lib/age';
+import { GRID, GUTTER } from '../lib/grid';
+import { Em } from './ui/emphasis';
+import CMark from './ui/c-mark';
+import { AgeCounter } from './ui/hero-eggs';
+import { useIntro } from '../lib/intro';
 
-/* Editorial hero, sized to fit within a single viewport (desktop).
- * - Name rises up letter-by-letter from a mask and NEVER wraps; circled-C
- *   monogram = surname "C".
- * - Name (top-left) and portrait (top-right) share the same top line; the whole
- *   pair is pushed toward the bottom via `content-end` so the photo's bottom gap
- *   equals its right gap (both = the section's px/pb margin).
- * - The portrait is sized by HEIGHT (`h-[56vh] w-auto aspect-[4/5]`) so it stays
- *   a strict 4:5 on every viewport — this keeps the hero→about travel handoff
- *   from squishing (source and destination must share an aspect ratio). It is
- *   the travel SOURCE (#hero-portrait-slot).
+/* Editorial hero on the 12-column grid (lib/grid.ts, Ctrl/Cmd+G to see it).
+ * Proportions follow the Katerina reference, mapped onto our 12 columns:
+ *
+ *   cols 1-6  : name + C mark. Its size is DERIVED from the grid so the C's
+ *               right edge lands exactly on the col 6 line (half the page).
+ *   col  3    : [Intro] label     } one row under the name, hanging inside
+ *   cols 4-6  : intro paragraph   } the name's width, ending on the same line
+ *   col  1    : "Scroll down", on the photo's bottom line
+ *   cols 8.5-12: portrait, square (like the reference): right edge on the
+ *               margin, left edge on the middle of col 8.
+ *   The name + intro block (cap top -> last intro line) is centred vertically
+ *   against the photo, like the reference; it is not pinned to the photo top.
+ *
+ * The portrait is the travel SOURCE (#hero-portrait-slot): it must keep the
+ * same aspect ratio as the About slot (both square).
+ *
+ * Easter eggs (hover): the C spins, the age counts up.
+ *
+ * Intro signals come from lib/intro.ts (set by the Preloader):
+ *   play     - start the entrance animations
+ *   handoff  - the loader flies its C into ours, so keep ours hidden until
+ *   landed   - the loader's mark has landed on our C
  */
 
 const NAME = 'Dinesh';
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-const CircleC: React.FC = () => (
-  <span
-    aria-hidden
-    className="inline-grid shrink-0 place-items-center rounded-full border-current align-middle font-sans font-semibold leading-none
-               border-[1.5px] lg:border-2
-               h-[6vw] w-[6vw] text-[2.7vw]
-               sm:h-[4.6vw] sm:w-[4.6vw] sm:text-[2vw]
-               md:h-[3.6vw] md:w-[3.6vw] md:text-[1.6vw]
-               lg:h-[2.3vw] lg:w-[2.3vw] lg:text-[1vw]
-               -translate-y-[0.95em] ml-[0.12em]"
-  >
-    C
-  </span>
-);
+// Syne at weight 565, leading-[0.82], tracking -0.05em, in em of the name
+// size. Measured in the browser with canvas measureText.
+// CAP_OFFSET: line-box top -> cap top. Pulls the name up so the cap top sits
+//   on the photo's top line, and pushes the C down onto the cap top.
+// D_BEARING: empty space left of the D's ink; pulls the D's stem onto col 1.
+// NAME_WIDTH: D ink left -> C right edge. Used to size the name from the grid:
+//   (col 1 left -> col 6 right) = 50vw - 60px with 48px margins, 24px gutters.
+// INTRO_GAP: name baseline -> intro top, as in the reference (~0.24em).
+const CAP_OFFSET = 0.0843;
+const D_BEARING = 0.0743;
+const NAME_WIDTH = 3.5803;
+const BASELINE_TO_ROW = 0.165; // row 2 starts this far below the baseline
+const INTRO_GAP = 0.24;
 
 const Hero: React.FC = () => {
   const reduce = useReducedMotion();
-  const age = ageLabel();
+  const { play, handoff, landed } = useIntro();
 
   const group: Variants = {
     hidden: {},
-    show: { transition: { staggerChildren: 0.085, delayChildren: 0.35 } },
+    show: { transition: { staggerChildren: 0.07, delayChildren: 0.1 } },
   };
-  // Slower, softer letter rise out of the mask for a smoother entrance.
   const rise: Variants = {
     hidden: { y: '110%' },
-    show: { y: '0%', transition: { duration: 1.35, ease: EASE } },
+    show: { y: '0%', transition: { duration: 1.1, ease: EASE } },
   };
   const fade: Variants = {
-    hidden: { opacity: 0, y: 18 },
-    show: { opacity: 1, y: 0, transition: { duration: 1.05, ease: EASE } },
+    hidden: { opacity: 0, y: 14 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } },
   };
+  const state = reduce || play ? 'show' : 'hidden';
+  const introTop = { '--intro-gap': `calc(${INTRO_GAP - BASELINE_TO_ROW} * var(--name))` } as React.CSSProperties;
 
   return (
     <section
       id="home"
-      className="relative w-full overflow-hidden text-black transition-colors duration-500 dark:text-white lg:h-[100svh]"
+      className={`relative w-full overflow-hidden text-black transition-colors duration-500 dark:text-white lg:h-[100svh]
+        [--name:18vw] sm:[--name:16vw] md:[--name:14vw] lg:[--name:calc((50vw_-_60px)/${NAME_WIDTH})]`}
     >
-      <div className="relative z-10 flex min-h-[100svh] w-full flex-col px-6 pb-12 pt-24 md:px-12 md:pb-12 md:pt-28 lg:h-full">
-        {/* name (top-left) + photo (top-right) share the top line; `content-end`
-            pushes the whole pair down so the photo's bottom gap == its right gap.
-            Mobile: simple stack — name, photo, meta. */}
-        <div className="flex flex-1 flex-col gap-10 py-6 lg:grid lg:grid-cols-[1fr_auto] lg:content-end lg:gap-x-12 lg:py-0">
-          {/* NAME — left column, top of the shared row */}
-          <motion.h1
-            variants={group}
-            initial={reduce ? 'show' : 'hidden'}
-            animate="show"
-            className="font-display font-medium leading-[0.82] tracking-[-0.035em] lg:col-start-1 lg:row-start-1 lg:self-start"
+      <div className={`flex min-h-[100svh] flex-col justify-end pb-12 pt-28 lg:h-full ${GUTTER}`}>
+        <motion.div
+          variants={group}
+          initial={reduce ? 'show' : 'hidden'}
+          animate={state}
+          className={`${GRID} gap-y-8 lg:grid-rows-[auto_1fr_auto] lg:gap-y-0`}
+        >
+          {/* NAME + INTRO: one block, vertically centred against the photo
+              (as in the reference). Its own 6-col grid repeats cols 1-6. */}
+          <div className={`col-span-full grid grid-cols-4 gap-x-4 gap-y-8 md:col-span-8 md:grid-cols-8 md:gap-x-6 lg:col-span-6 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:grid-cols-6 lg:gap-y-0 lg:self-center`}>
+          <h1
+            className="col-span-full font-display font-[565] leading-[0.82] tracking-[-0.05em] lg:row-start-1"
+            aria-label={PROFILE_NAME}
           >
-            <span className="flex flex-nowrap items-start whitespace-nowrap text-[18vw] leading-[0.82] sm:text-[16vw] md:text-[14vw] lg:text-[12.5vw]">
+            <span
+              className="flex flex-nowrap items-start whitespace-nowrap"
+              style={{
+                fontSize: 'var(--name)',
+                marginTop: `${-CAP_OFFSET}em`,
+                marginLeft: `${-D_BEARING}em`,
+              }}
+            >
               {NAME.split('').map((ch, i) => (
-                <span key={i} className="inline-block overflow-hidden pb-[0.08em]">
+                <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.08em]">
                   <motion.span variants={rise} className="inline-block">
                     {ch}
                   </motion.span>
                 </span>
               ))}
-              <span className="inline-block overflow-hidden">
-                <motion.span variants={rise} className="inline-block">
-                  <CircleC />
-                </motion.span>
+              {/* the C mark, raised like an exponent: top on the cap top */}
+              <span
+                id="hero-c"
+                className="ml-[0.05em] grid h-[0.27em] w-[0.27em] shrink-0 transition-opacity duration-300 lg:h-[0.22em] lg:w-[0.22em]"
+                style={{ marginTop: `${CAP_OFFSET}em`, opacity: handoff && !landed ? 0 : 1 }}
+              >
+                <CMark className="h-full w-full" />
               </span>
             </span>
-          </motion.h1>
+          </h1>
 
-          {/* PORTRAIT — right column; height-driven 4:5 (travel SOURCE) */}
-          <motion.div
-            variants={group}
-            initial={reduce ? 'show' : 'hidden'}
-            animate="show"
-            className="relative lg:col-start-2 lg:row-start-1 lg:self-end"
+          {/* INTRO: label on col 3, text on cols 4-6, hanging under the name */}
+          <motion.p
+            variants={fade}
+            style={introTop}
+            className="col-span-full font-mono text-[13px] uppercase leading-[1.35] text-black/60 dark:text-white/60 lg:col-span-1 lg:col-start-3 lg:row-start-2 lg:mt-[var(--intro-gap)] lg:pt-[3px]"
           >
-            {/* /age — inline above photo on mobile; floats just above the photo top
-                on desktop. Positioning transform lives on this static wrapper so
-                Framer's animated transform (inner) can't clobber it. */}
-            <div className="mb-3 lg:absolute lg:right-0 lg:top-0 lg:z-10 lg:mb-0 lg:-translate-y-[calc(100%+0.6rem)]">
-              <motion.div
-                variants={fade}
-                className="flex items-center gap-3 font-mono text-black/70 dark:text-white/70"
-              >
-                <span className="text-2xl leading-none tracking-tight md:text-[28px]">/{age}</span>
-                <span className="h-px flex-1 bg-black/15 dark:bg-white/15 lg:hidden" />
-              </motion.div>
-            </div>
+            [Intro]
+          </motion.p>
+          <motion.p
+            variants={fade}
+            style={introTop}
+            className="col-span-full -mt-4 max-w-md text-[17px] font-medium leading-[1.35] tracking-[-0.02em] text-black/45 dark:text-white/45 lg:col-span-3 lg:col-start-4 lg:row-start-2 lg:mt-[var(--intro-gap)] lg:max-w-none"
+          >
+            <Em>Curious by default.</Em> When something works, I want to know why,{' '}
+            <span className="text-black/70 dark:text-white/70">and then I build my own.</span> These
+            days that means <Em>AI agents that use apps on their own</Em>. Recently graduated, looking
+            for my <Em>first full-time role</Em>.
+          </motion.p>
+
+          </div>
+
+          {/* PORTRAIT (travel source) */}
+          <div className="col-span-full mt-8 lg:col-span-5 lg:col-start-8 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:self-start">
+          {/* 4.5 columns wide: right edge on the margin, left edge on the col 8 midline */}
+          <div className="relative lg:ml-auto lg:w-[calc(100%_-_(100%_-_96px)/10)]">
+            <motion.span
+              variants={fade}
+              className="absolute bottom-full left-0 mb-3 font-mono text-2xl leading-none tracking-tight text-black/70 dark:text-white/70 md:text-[28px]"
+            >
+              {/* easter egg: counts up from 00 */}
+              <AgeCounter age={age()} />
+            </motion.span>
             <div
               id="hero-portrait-slot"
-              className="relative aspect-[4/5] w-full overflow-hidden lg:ml-auto lg:h-[68vh] lg:max-h-[660px] lg:w-auto"
+              className="relative ml-auto aspect-square w-full overflow-hidden lg:max-w-[calc(100svh-11rem)]"
             >
               <motion.img
                 id="hero-portrait-img"
                 src={PROFILE_IMAGE}
                 alt={PROFILE_NAME}
-                className="travel-hide h-[112%] w-full object-cover grayscale"
-                initial={reduce ? { clipPath: 'inset(0 0 0 0)' } : { clipPath: 'inset(0 0 100% 0)' }}
-                animate={{ clipPath: 'inset(0 0 0 0)' }}
-                transition={{ duration: 1.3, ease: EASE, delay: 0.5 }}
+                className={`travel-hide ${PORTRAIT_CROP}`}
+                initial={reduce ? false : { clipPath: 'inset(0 0 100% 0)' }}
+                animate={play ? { clipPath: 'inset(0 0 0% 0)' } : undefined}
+                transition={{ duration: 1.2, ease: EASE, delay: 0.3 }}
               />
             </div>
-          </motion.div>
+          </div>
+          </div>
 
-          {/* META — left column, bottom of the shared row (with scroll hint) */}
-          <motion.div
-            variants={group}
-            initial={reduce ? 'show' : 'hidden'}
-            animate="show"
-            className="max-w-sm lg:col-start-1 lg:row-start-1 lg:self-end"
+          {/* SCROLL DOWN, on the photo's bottom line */}
+          <motion.span
+            variants={fade}
+            className={`col-span-full inline-flex items-center gap-2 text-[17px] font-medium tracking-[-0.02em] lg:col-span-3 lg:col-start-1 lg:row-start-3 lg:self-end`}
           >
-            <motion.p variants={fade} className="font-mono text-[12px] uppercase tracking-[0.3em] text-black/50 dark:text-white/50">
-              [ GenAI Engineer ]
-            </motion.p>
-            <motion.p variants={fade} className="mt-4 text-base font-medium leading-relaxed text-black/70 dark:text-white/70 md:text-lg">
-              Building intelligent systems that hold up outside the demo.
-            </motion.p>
-            <motion.span
-              variants={fade}
-              className="mt-7 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.35em] text-black/60 dark:text-white/60"
+            Scroll down
+            <svg
+              width="14" height="14" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+              className="motion-safe:animate-bounce"
             >
-              Scroll Down
-              <svg
-                width="14" height="14" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                className="motion-safe:animate-bounce"
-              >
-                <path d="M12 5v14" /><path d="m19 12-7 7-7-7" />
-              </svg>
-            </motion.span>
-          </motion.div>
-        </div>
+              <path d="M12 5v14" /><path d="m19 12-7 7-7-7" />
+            </svg>
+          </motion.span>
+        </motion.div>
       </div>
     </section>
   );

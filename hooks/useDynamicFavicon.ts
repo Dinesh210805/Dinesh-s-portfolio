@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { PROFILE_IMAGE } from '../constants/profile';
 
-// Hook to dynamically set the favicon based on profile image
+// Sets the tab icon to the C mark; iOS home-screen icon stays the portrait
 export const useDynamicFavicon = () => {
   useEffect(() => {
     // Remove any existing favicon links
@@ -11,8 +11,8 @@ export const useDynamicFavicon = () => {
     // Create new favicon link
     const link = document.createElement('link');
     link.rel = 'icon';
-    link.type = 'image/jpeg';
-    link.href = PROFILE_IMAGE;
+    link.type = 'image/svg+xml';
+    link.href = '/c-mark.svg'; // the C mark (components/ui/c-mark.tsx)
     document.head.appendChild(link);
 
     // Also set apple-touch-icon for iOS

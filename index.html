@@ -4,10 +4,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dinesh Kumar C | GenAI Engineer — AI/ML Portfolio & Projects</title>
+    <!-- Intro decision, made before first paint so the screen is red from the
+         first frame (no white flash). App.tsx reads data-intro; it is the only
+         place this is decided. Once per session, home only, no reduced motion. -->
+    <script>
+      (function () {
+        try {
+          var home = !/^#\/work(\/|$)/.test(location.hash);
+          var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (home && !reduce && !sessionStorage.getItem('intro-seen')) {
+            document.documentElement.setAttribute('data-intro', '');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      html[data-intro], html[data-intro] body { background: #DD3123; }
+      /* Theme switch: ThemeToggle grows the new theme as a circle from the
+         button over a frozen copy of the old one (View Transitions API). */
+      ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+      ::view-transition-new(root) { z-index: 2; }
+    </style>
+    <title>Dinesh Kumar C | GenAI Engineer</title>
     <meta
       name="description"
-      content="Portfolio of Dinesh Kumar C, a GenAI engineer building on-device AI agents, LLM pipelines, and multimodal systems. Explore AURA, GravitycARgo, StayBot, EcoBot, and LangLearn."
+      content="Dinesh Kumar C is a GenAI engineer who builds AI agents and LLM backends. His open-source Android agent AURA is installed on 539 devices in 64 countries. Projects: AURA, GravitycARgo, StayBot, EcoBot, LangLearn."
     />
     <meta name="author" content="Dinesh Kumar C" />
     <meta name="robots" content="index, follow" />
@@ -23,7 +44,7 @@
     <meta property="og:title" content="Dinesh Kumar C | GenAI Engineer" />
     <meta
       property="og:description"
-      content="GenAI engineer building on-device AI agents, LLM pipelines, and multimodal systems. Explore AURA, GravitycARgo, StayBot, EcoBot, and LangLearn."
+      content="GenAI engineer building AI agents and LLM backends. Creator of AURA, an open-source Android agent installed on 539 devices in 64 countries."
     />
     <meta property="og:image" content="https://dineshkumar-s-portfolio.vercel.app/DineshProfile2.jpeg" />
 
@@ -32,7 +53,7 @@
     <meta name="twitter:title" content="Dinesh Kumar C | GenAI Engineer" />
     <meta
       name="twitter:description"
-      content="GenAI engineer building on-device AI agents, LLM pipelines, and multimodal systems."
+      content="GenAI engineer building AI agents and LLM backends. Creator of AURA, an open-source Android agent."
     />
     <meta name="twitter:image" content="https://dineshkumar-s-portfolio.vercel.app/DineshProfile2.jpeg" />
 
@@ -52,6 +73,9 @@
               primary: '#F4F4F5',
               secondary: '#D4D4DC',
               accent: '#CCFF00',
+              // Warm signal red. Used sparingly: the intro, and later one
+              // full-red section. Black text on it, never body copy in red.
+              ember: '#DD3123',
               // Bone / off-white — the single light-mode surface across all
               // sections. Warm, low-chroma, deliberately NOT pure white.
               bone: '#F4F1EA',
@@ -93,7 +117,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@300;400;500;600&family=Syne:wght@600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@300;400;500;600&family=Syne:wght@400..800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <script type="module" src="https://unpkg.com/@splinetool/viewer@1.12.28/build/spline-viewer.js"></script>
@@ -288,10 +312,10 @@
           "item": {
             "@type": "CreativeWork",
             "name": "AURA",
-            "description": "A phone that an AI can actually operate — an on-device MCP server exposing 36 live-verified tools over peer-to-peer WebRTC, no root, no ADB, nothing routed through the cloud.",
-            "url": "https://github.com/Dinesh210805/aura-live-mcp",
+            "description": "An open-source Android agent that sees the screen and uses apps from voice or text, with 50+ tools also exposed to MCP clients such as Claude Code. Installed on 539 devices in 64 countries.",
+            "url": "https://github.com/Dinesh210805/aura-android-use",
             "creator": { "@id": "https://dineshkumar-s-portfolio.vercel.app/#person" },
-            "keywords": "Kotlin, MCP, WebRTC, on-device AI, YOLOv8"
+            "keywords": "Kotlin, Koog, MCP, on-device AI, YOLOv8, Android agent"
           }
         },
         {
@@ -300,8 +324,7 @@
           "item": {
             "@type": "CreativeWork",
             "name": "GravitycARgo",
-            "description": "A constraint-aware container-loading optimizer that turns raw cargo data into packing plans, visualized in 3D and Unity AR.",
-            "url": "https://github.com/Dinesh210805/GravitycARgo",
+            "description": "A container-loading optimiser that reaches 77.9% mean fill on 35 standard benchmark cases with zero hard violations, shown in 3D and Unity AR.",
             "creator": { "@id": "https://dineshkumar-s-portfolio.vercel.app/#person" },
             "keywords": "Python, Flask, Genetic Algorithm, Unity AR, logistics AI"
           }
@@ -312,7 +335,7 @@
           "item": {
             "@type": "CreativeWork",
             "name": "StayBot",
-            "description": "A travel assistant built around one LangGraph ReAct agent, routing 15 specialized tools across 450+ stays and 4,500+ reviews to reach a real booking.",
+            "description": "A travel booking assistant built on one LangGraph ReAct agent that chooses between 14 tools over 450 listings.",
             "url": "https://github.com/Dinesh210805/StayBot",
             "creator": { "@id": "https://dineshkumar-s-portfolio.vercel.app/#person" },
             "keywords": "FastAPI, LangGraph, Groq, Pinecone, AI travel assistant"
@@ -324,7 +347,7 @@
           "item": {
             "@type": "CreativeWork",
             "name": "EcoBot",
-            "description": "A multimodal waste-classification backend — describe it, photograph it, or say it out loud — powered by a fine-tuned model and a 4-stage RAG pipeline.",
+            "description": "A waste-sorting assistant that takes text, photos or voice, using LLaMA 3 8B fine-tuned with QLoRA and retrieval over disposal guides.",
             "url": "https://github.com/Dinesh210805/EcoBot",
             "creator": { "@id": "https://dineshkumar-s-portfolio.vercel.app/#person" },
             "keywords": "FastAPI, QLoRA, LLaMA 3, ChromaDB, multimodal AI"

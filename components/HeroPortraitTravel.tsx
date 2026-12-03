@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { PROFILE_IMAGE, PROFILE_NAME } from '../constants/profile';
+import { PROFILE_IMAGE, PROFILE_NAME, PORTRAIT_CROP } from '../constants/profile';
 
 /* Scroll-linked portrait travel (desktop only).
  *
@@ -7,7 +7,7 @@ import { PROFILE_IMAGE, PROFILE_NAME } from '../constants/profile';
  * (#hero-portrait-slot) into the About card (#about-portrait-slot) as the user
  * scrolls — translating, scaling and rotating so it reads as one physical
  * object moving between sections. Both frames are identical (rounded-[28px],
- * 4/5, same grayscale zoom) so the landing is seamless: at the final frame the
+ * square, same grayscale zoom) so the landing is seamless: at the final frame the
  * fixed portrait fades out and the in-flow About image fades in.
  *
  * FLIP-style: every frame we read both slots' live rects and lerp between them,
@@ -158,7 +158,7 @@ const HeroPortraitTravel: React.FC = () => {
       className="pointer-events-none fixed left-0 top-0 z-30 overflow-hidden opacity-0 will-change-transform"
       style={{ transformOrigin: '50% 50%' }}
     >
-      <img src={PROFILE_IMAGE} alt={PROFILE_NAME} className="h-[112%] w-full object-cover grayscale" />
+      <img src={PROFILE_IMAGE} alt={PROFILE_NAME} className={PORTRAIT_CROP} />
     </div>
   );
 };

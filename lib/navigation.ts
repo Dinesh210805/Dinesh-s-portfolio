@@ -49,3 +49,12 @@ export function consumePendingSection(): void {
     if (el && window.lenis) window.lenis.scrollTo(el, SCROLL_OPTS);
   }, 120);
 }
+
+// Navbar links, in page order (desktop bar and mobile menu).
+export const NAV_LINKS = [
+  { name: 'About', id: 'about' },
+  { name: 'Work', id: 'works' },
+  { name: 'Experience', id: 'experience' },
+  { name: 'Stack', id: 'skills' },
+  { name: 'Contact', id: 'contact' },
+];

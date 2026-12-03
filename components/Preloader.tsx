@@ -1,104 +1,148 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { DottedSurface } from '@/components/ui/dotted-surface';
-import { cn } from '@/lib/utils';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import { useAnimate, useMotionValue } from 'framer-motion';
+import CMark from './ui/c-mark';
+import { PROFILE_IMAGE } from '../constants/profile';
+
+/* Intro: the C mark is drawn, then an iris closes onto the hero's C.
+ *
+ * One continuous timeline, compositor-only motion (transform / opacity):
+ *   0.00  ring draws from 12 o'clock, the C arc follows a beat later
+ *   ~0.85 drawing done (and fonts + portrait loaded, MAX_MS at most)
+ *         -> flight: the mark flies + shrinks onto #hero-c while the red,
+ *            a huge circle centred on #hero-c, scales down to the C's size.
+ *            Same duration and curve, so they arrive together.
+ *   land  the C is filled red for a beat, then the red dot shrinks away and
+ *         the loader mark hands over to the hero's identical CMark.
+ *
+ * No React state changes while it runs (they cost frames); everything is
+ * driven through motion values and useAnimate.
+ */
+
+const RED = '#DD3123';
+const INK = '#0A0A0A';
+const MARK = 132; // loader mark size, px
+const MIN_MS = 850;
+const MAX_MS = 2500;
+const DRAW = [0.65, 0, 0.35, 1] as const;
+const FLIGHT = [0.83, 0, 0.17, 1] as const; // expo in-out: slow start, fast middle, soft landing
+const FLIGHT_S = 1.0;
 
 interface PreloaderProps {
-  onComplete: () => void;
+  onStart: () => void; // hero entrance may begin
+  onLand: () => void; // mark has landed: show the hero's C
+  onDone: () => void; // loader finished, unmount it
 }
 
-const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
-  const [count, setCount] = useState(0);
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+const assetsReady = (): Promise<unknown> =>
+  Promise.race([
+    Promise.all([
+      document.fonts?.ready,
+      new Promise<void>((r) => {
+        const img = new Image();
+        img.onload = img.onerror = () => r();
+        img.src = PROFILE_IMAGE;
+      }),
+      wait(MIN_MS),
+    ]),
+    wait(MAX_MS),
+  ]);
+
+interface Target {
+  cx: number;
+  cy: number;
+  size: number;
+  color: string;
+}
+
+const measure = (): Target | null => {
+  const c = document.getElementById('hero-c');
+  if (!c) return null;
+  const r = c.getBoundingClientRect();
+  return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, size: r.width, color: getComputedStyle(c).color };
+};
+
+/* place the red circle centred on (cx, cy), big enough to cover the screen */
+const placeIris = (el: HTMLElement, cx: number, cy: number): number => {
+  const R = Math.hypot(Math.max(cx, window.innerWidth - cx), Math.max(cy, window.innerHeight - cy)) + 2;
+  el.style.width = el.style.height = `${R * 2}px`;
+  el.style.left = `${cx - R}px`;
+  el.style.top = `${cy - R}px`;
+  return R;
+};
+
+const Preloader: React.FC<PreloaderProps> = ({ onStart, onLand, onDone }) => {
+  const [scope, animate] = useAnimate<HTMLDivElement>();
+  const iris = useRef<HTMLDivElement>(null);
+  const mark = useRef<HTMLDivElement>(null);
+  const ring = useMotionValue(0);
+  const arc = useMotionValue(0);
+  const cb = useRef({ onStart, onLand, onDone });
+  cb.current = { onStart, onLand, onDone };
+
+  // before first paint: red covers everything, centred on the screen
+  useLayoutEffect(() => {
+    if (iris.current) placeIris(iris.current, window.innerWidth / 2, window.innerHeight / 2);
+  }, []);
 
   useEffect(() => {
-    const duration = 6000; // 6 seconds loading for relaxed, smooth storytelling
-    const steps = 100;
-    const intervalTime = duration / steps;
+    let alive = true;
+    const run = async () => {
+      const ready = assetsReady();
+      animate(ring, 1, { duration: 0.8, ease: DRAW });
+      await animate(arc, 1, { duration: 0.6, delay: 0.25, ease: DRAW });
+      await ready;
+      if (!alive || !iris.current || !mark.current) return;
 
-    const interval = setInterval(() => {
-      setCount((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          return 100;
-        }
-        return prev + 1;
-      });
-    }, intervalTime);
+      const t = measure(); // after fonts load, so the name has its final width
+      if (!t) {
+        // no hero on this route: fade out
+        cb.current.onStart();
+        await animate(scope.current, { opacity: 0 }, { duration: 0.4 });
+        cb.current.onLand();
+        cb.current.onDone();
+        return;
+      }
 
-    // Wait a bit after 100% to animate out
-    const timeout = setTimeout(() => {
-      onComplete();
-    }, duration + 800);
+      // re-centre the (still screen-covering) red on the hero C, invisibly
+      const R = placeIris(iris.current, t.cx, t.cy);
+      const flight = { duration: FLIGHT_S, ease: FLIGHT };
+      window.setTimeout(() => alive && cb.current.onStart(), FLIGHT_S * 350);
+      await Promise.all([
+        animate(iris.current, { scale: t.size / 2 / R }, flight),
+        animate(
+          mark.current,
+          { x: t.cx - window.innerWidth / 2, y: t.cy - window.innerHeight / 2, scale: t.size / MARK, color: t.color },
+          flight,
+        ),
+      ]);
+      if (!alive) return;
 
-    return () => {
-      clearInterval(interval);
-      clearTimeout(timeout);
+      cb.current.onLand();
+      await Promise.all([
+        animate(mark.current, { opacity: 0 }, { duration: 0.35 }),
+        animate(iris.current, { scale: 0 }, { duration: 0.4, ease: [0.5, 0, 0.75, 0] }),
+      ]);
+      if (alive) cb.current.onDone();
     };
-  }, [onComplete]);
-
-  const getStoryText = () => {
-    if (count < 30) return "Hi, I'm Dinesh Kumar.";
-    if (count < 65) return "I architect intelligent systems.";
-    return "Bridging Generative AI with practical engineering.";
-  };
+    run();
+    return () => {
+      alive = false;
+    };
+  }, [animate, arc, ring, scope]);
 
   return (
-    <motion.div
-      className="fixed inset-0 z-[9999] bg-[#050505] flex items-center justify-center overflow-hidden"
-      initial={{ clipPath: 'inset(0% 0% 0% 0%)' }}
-      exit={{ 
-        clipPath: 'inset(0% 0% 100% 0%)', 
-        transition: { duration: 1.4, ease: [0.76, 0, 0.24, 1] } 
-      }}
-    >
-      <DottedSurface className="size-full absolute inset-0 opacity-70" />
-      
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        <div
-          aria-hidden="true"
-          className={cn(
-            'pointer-events-none absolute -top-10 left-1/2 h-full w-full -translate-x-1/2 rounded-full',
-            'bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.05),transparent_50%)]',
-            'blur-[80px]',
-          )}
-        />
-        
-        <div className="relative flex flex-col items-center justify-center z-10 w-full px-4">
-          <div className="h-[12vw] md:h-[6vw] flex items-center justify-center relative w-full mb-8">
-            <AnimatePresence>
-              <motion.h1 
-                key={getStoryText()}
-                className="absolute text-center text-[5vw] md:text-[2.5vw] font-sans font-medium text-white tracking-tight leading-none"
-                initial={{ opacity: 0, y: 15, filter: "blur(8px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -15, filter: "blur(8px)" }}
-                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-              >
-                {getStoryText()}
-              </motion.h1>
-            </AnimatePresence>
-          </div>
-          
-          <motion.div 
-            className="overflow-hidden h-6"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1.5, delay: 0.8 }}
-          >
-            <div className="flex items-center justify-center gap-6 text-[10px] md:text-xs font-mono text-white/50 tracking-[0.2em] uppercase">
-              <span className="min-w-[30px] text-right">{count}%</span>
-              <span className="w-12 h-[1px] bg-white/20"></span>
-              <span>Loading Experience</span>
-            </div>
-          </motion.div>
-        </div>
+    <div ref={scope} className="pointer-events-none fixed inset-0 z-[9999]" aria-hidden>
+      <div ref={iris} className="absolute rounded-full will-change-transform" style={{ backgroundColor: RED }} />
+      <div
+        ref={mark}
+        className="absolute left-1/2 top-1/2 will-change-transform"
+        style={{ width: MARK, height: MARK, marginLeft: -MARK / 2, marginTop: -MARK / 2, color: INK }}
+      >
+        <CMark className="h-full w-full" ring={ring} arc={arc} spinOnHover={false} />
       </div>
-      
-      <div className="absolute bottom-10 right-10 flex gap-4 text-[10px] md:text-xs font-mono text-white/30 tracking-[0.2em] uppercase">
-          <span>System Initializing</span>
-          <span className="animate-pulse">_</span>
-      </div>
-    </motion.div>
+    </div>
   );
 };
 

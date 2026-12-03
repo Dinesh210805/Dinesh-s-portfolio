@@ -1,65 +1,75 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { useTheme } from 'next-themes';
-import Magnetic from './Magnetic';
-import { goToSection } from '../lib/navigation';
+import React, { useEffect, useState } from 'react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import ThemeToggle from './ThemeToggle';
+import MobileMenu from './MobileMenu';
+import { goToSection, NAV_LINKS } from '../lib/navigation';
+import { GUTTER } from '../lib/grid';
+import { PROFILE_NAME, RESUME_URL } from '../constants/profile';
 
-const navLinks = [
-  { name: 'About', href: '#about' },
-  { name: 'Work', href: '#works' },
-  { name: 'Recognition', href: '#achievements' },
-  { name: 'Skills', href: '#skills' },
-  { name: 'Services', href: '#services' },
-  { name: 'Experience', href: '#experience' },
-  { name: 'Certs', href: '#certifications' },
-];
+/* Navbar, flat, Katerina-style mono, inside the page gutter:
+ *
+ *   left    the name, as the logo (on the col 1 line)
+ *   centre  ABOUT / WORK / EXPERIENCE / STACK / CONTACT, centred on the page
+ *           (the grid's middle line), active one in [ ]
+ *   right   RESUME, theme toggle, CONNECT, ending on the right margin
+ *
+ * Centred links fit either hero layout (photo left or right).
+ * Hides while scrolling down, comes back on scroll up, and stays out of the
+ * way while the full-bleed Recognition card covers the screen.
+ * Below lg it is just the name + MENU (see MobileMenu).
+ */
 
-// Scroll-spy targets in page order. Certifications maps onto Recognition.
-const SECTION_IDS = ['about', 'works', 'achievements', 'skills', 'services', 'experience', 'certifications'];
-
-const navIndexForSection = (id: string): number => {
-  switch (id) {
-    case 'about': return 0;
-    case 'works': return 1;
-    case 'achievements': return 2;
-    case 'skills': return 3;
-    case 'services': return 4;
-    case 'experience': return 5;
-    case 'certifications': return 6;
-    default: return -1;
-  }
+export const go = (id: string) => (e: React.MouseEvent) => {
+  e.preventDefault();
+  goToSection(id);
 };
 
-const Navbar: React.FC = () => {
-  // progress 0 → 1 across the first stretch of scroll (drives the glass forming + shrink)
-  const [progress, setProgress] = useState(0);
-  const [activeSection, setActiveSection] = useState('');
-  // true only while the full-bleed Recognition card spans the viewport
-  const [hideNav, setHideNav] = useState(false);
-  const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme !== 'light';
+/* ── the name, as the logo (Katerina-style mono) ── */
+export const NameMark: React.FC = () => (
+  <a href="#home" onClick={go('home')} aria-label="Dinesh Kumar C, back to top" className="group inline-block cursor-none py-2 font-mono text-[13px] uppercase">
+    <RollText>{PROFILE_NAME}</RollText>
+  </a>
+);
+
+/* ── a link whose text rolls up and is replaced by itself from below ── */
+const RollText: React.FC<{ children: string }> = ({ children }) => (
+  <span className="relative block overflow-hidden">
+    <span className="block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-full">
+      {children}
+    </span>
+    <span aria-hidden className="absolute inset-0 translate-y-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0">
+      {children}
+    </span>
+  </span>
+);
+
+const useScrollState = () => {
+  const [active, setActive] = useState('');
+  const [hidden, setHidden] = useState(false);
+  const [solid, setSolid] = useState(false);
 
   useEffect(() => {
     let raf = 0;
+    let lastY = window.scrollY;
     const update = () => {
       raf = 0;
-      setProgress(Math.min(1, window.scrollY / 360));
+      const y = window.scrollY;
       const line = window.innerHeight * 0.4;
       let current = '';
-      for (const id of SECTION_IDS) {
+      for (const { id } of NAV_LINKS) {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top <= line) current = id;
       }
-      setActiveSection(current);
+      setActive(current);
+      setSolid(y > 24);
 
-      // hide the bar only while the Recognition card actually covers the screen
-      const ach = document.getElementById('achievements');
-      if (ach) {
-        const r = ach.getBoundingClientRect();
-        setHideNav(r.top <= 0 && r.bottom >= window.innerHeight);
-      } else {
-        setHideNav(false);
-      }
+      const ach = document.getElementById('achievements')?.getBoundingClientRect();
+      const coveredByCard = !!ach && ach.top <= 0 && ach.bottom >= window.innerHeight;
+      const goingDown = y > lastY + 2;
+      const goingUp = y < lastY - 2;
+      if (coveredByCard || (goingDown && y > 160)) setHidden(true);
+      else if (goingUp || y <= 160) setHidden(false);
+      lastY = y;
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -72,103 +82,77 @@ const Navbar: React.FC = () => {
     };
   }, []);
 
-  const scrollToSection = (e: React.MouseEvent, href: string) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setActiveSection(href.replace('#', ''));
-    goToSection(href === '#' ? 'home' : href.replace('#', ''));
-  };
+  return { active, hidden, solid };
+};
 
-  const activeIndex = navIndexForSection(activeSection);
-  const p = progress;
-
-  // Scroll-linked liquid-glass surface: invisible & wide at the hero, condensing
-  // into a bordered glass pill as you scroll into the page.
-  const surfaceStyle: React.CSSProperties = {
-    width: '94%',
-    maxWidth: `${1320 - 470 * p}px`,
-    backgroundColor: isDark ? `rgba(255,255,255,${0.09 * p})` : `rgba(255,255,255,${0.66 * p})`,
-    borderColor: isDark ? `rgba(255,255,255,${0.16 * p})` : `rgba(0,0,0,${0.10 * p})`,
-    backdropFilter: `blur(${16 * p}px) saturate(${100 + 60 * p}%)`,
-    WebkitBackdropFilter: `blur(${16 * p}px) saturate(${100 + 60 * p}%)`,
-    boxShadow:
-      p > 0.02
-        ? isDark
-          ? `0 12px 40px rgba(0,0,0,${0.55 * p}), inset 0 1px 1px rgba(255,255,255,${0.18 * p})`
-          : `0 10px 34px rgba(0,0,0,${0.14 * p}), inset 0 1px 1px rgba(255,255,255,${0.85 * p})`
-        : 'none',
-  };
+const Navbar: React.FC = () => {
+  const { active, hidden, solid } = useScrollState();
 
   return (
-    <>
-      {/* ── Desktop top bar ── */}
-      <header
-        className={`pointer-events-none fixed top-6 left-0 right-0 z-50 hidden justify-center transition-opacity duration-500 md:flex ${
-          hideNav ? 'opacity-0' : 'opacity-100'
-        }`}
-      >
-        <div
-          style={surfaceStyle}
-          className={`relative flex flex-nowrap items-center justify-between gap-6 rounded-full border px-6 py-2.5 ${
-            hideNav ? 'pointer-events-none' : 'pointer-events-auto'
-          }`}
-        >
-          {/* specular sheen (fades in with scroll) */}
-          <div
-            aria-hidden
-            style={{ opacity: p }}
-            className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-full"
-          >
-            <div className="absolute inset-x-3 top-0 h-1/2 rounded-b-[100%] bg-gradient-to-b from-white/50 to-transparent dark:from-white/[0.12]" />
+    <header
+      className={`fixed inset-x-0 top-0 z-50 text-black transition-[transform,background-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] dark:text-white ${
+        hidden ? '-translate-y-full' : 'translate-y-0'
+      } ${solid ? 'bg-bone/90 backdrop-blur-sm dark:bg-background/90' : 'bg-transparent'}`}
+    >
+      <div className={`${GUTTER} py-4`}>
+        {/* ── desktop ── */}
+        <div className="hidden grid-cols-[1fr_auto_1fr] items-center gap-6 lg:grid">
+          <div>
+            <NameMark />
           </div>
 
-          <Magnetic strength={20}>
-            <a
-              href="#home"
-              onClick={(e) => scrollToSection(e, '#home')}
-              className="relative z-10 block p-2 text-xl font-display font-bold tracking-tight text-black transition-colors duration-300 cursor-none dark:text-white"
-            >
-              D<span className="text-accent">.</span>
-            </a>
-          </Magnetic>
 
-          <nav aria-label="Main navigation" className="relative z-10 flex items-center gap-0.5">
-            {navLinks.map((link, i) => {
-              const active = activeIndex === i;
+          <nav aria-label="Main navigation" className="flex items-center font-mono text-[13px] uppercase">
+            {NAV_LINKS.map((l, i) => {
+              const on = active === l.id;
               return (
-                <button
-                  key={link.name}
-                  onClick={(e) => scrollToSection(e, link.href)}
-                  className={`relative cursor-none rounded-full px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] transition-colors duration-300 ${
-                    active
-                      ? 'text-black dark:text-white'
-                      : 'text-black/70 hover:text-black dark:text-white/75 dark:hover:text-white'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="nav-bubble-desktop"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 z-0 rounded-full border border-white/60 bg-white/70 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_2px_10px_rgba(0,0,0,0.12)] backdrop-blur-md dark:border-white/15 dark:bg-white/15 dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.25),0_2px_10px_rgba(0,0,0,0.4)]"
-                    />
-                  )}
-                  <span className="relative z-10">{link.name}</span>
-                </button>
+                <React.Fragment key={l.id}>
+                  {i > 0 && <span aria-hidden className="px-3.5 text-black/30 dark:text-white/30">/</span>}
+                  <a
+                    href={`#${l.id}`}
+                    onClick={go(l.id)}
+                    aria-current={on ? 'true' : undefined}
+                    className={`group relative cursor-none ${on ? '' : 'text-black/60 hover:text-black dark:text-white/60 dark:hover:text-white'}`}
+                  >
+                    {/* brackets sit outside the word so nothing shifts */}
+                    <span aria-hidden className={`absolute -left-2.5 top-0 transition-all duration-300 ${on ? 'opacity-100' : '-translate-x-1 opacity-0'}`}>[</span>
+                    <RollText>{l.name}</RollText>
+                    <span aria-hidden className={`absolute -right-2.5 top-0 transition-all duration-300 ${on ? 'opacity-100' : 'translate-x-1 opacity-0'}`}>]</span>
+                  </a>
+                </React.Fragment>
               );
             })}
           </nav>
 
-          <Magnetic strength={40}>
-            <button
-              onClick={(e) => scrollToSection(e, '#contact')}
-              className="relative z-10 flex items-center justify-center rounded-full bg-black px-5 py-2 text-[10px] font-bold uppercase tracking-widest text-white transition-colors duration-300 cursor-none hover:bg-accent hover:text-black dark:bg-white dark:text-black dark:hover:bg-accent"
+          <div className="flex items-center justify-end gap-3 font-mono text-[13px] uppercase">
+            <a
+              href={RESUME_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex cursor-none items-center gap-1.5 px-2 py-2"
             >
-              Connect
-            </button>
-          </Magnetic>
+              <RollText>Resume</RollText>
+              <ArrowDown size={14} className="transition-transform duration-500 group-hover:translate-y-0.5" />
+            </a>
+            <ThemeToggle />
+            <a
+              href="#contact"
+              onClick={go('contact')}
+              className="group flex cursor-none items-center gap-2 rounded-[4px] bg-black px-3.5 py-2.5 text-white dark:bg-white dark:text-black"
+            >
+              <RollText>Connect</RollText>
+              <ArrowUpRight size={14} className="transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </a>
+          </div>
         </div>
-      </header>
-    </>
+
+        {/* ── phone / tablet ── */}
+        <div className="flex items-center justify-between lg:hidden">
+          <NameMark />
+          <MobileMenu />
+        </div>
+      </div>
+    </header>
   );
 };
 

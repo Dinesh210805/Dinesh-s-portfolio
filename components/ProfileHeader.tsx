@@ -4,14 +4,14 @@ import { ArrowUpRight } from 'lucide-react';
 import ScrollReveal from './ui/scroll-reveal';
 import ScrollTextReveal from './ui/scroll-text-reveal';
 import { Em } from './ui/emphasis';
-import { PROFILE_IMAGE, PROFILE_NAME } from '../constants/profile';
+import { PROFILE_IMAGE, PROFILE_NAME, PORTRAIT_CROP } from '../constants/profile';
 
 /* Plain-spoken, humble copy — the person, not the tooling. */
 const INTRO_LEFT =
-  'I’m Dinesh — I build GenAI systems from Puducherry, India. Most of what I make is boring in the best way: it just works, quietly, after the demo ends.';
+  'I’m Dinesh, an AI engineer from Puducherry, India. I finished my B.Tech in IT in 2026, and for the last two years I’ve been building AI agents and the backends behind them.';
 
 const MANIFESTO =
-   'I build systems that think — and make sure the thinking holds up. Curiosity starts the work; rigor decides whether it ships. What matters is not how much a model can say, but how much of it you can trust.';
+   'A model that sounds right isn’t enough. I test what it does, log what it did, and build the checks that stop it when it’s wrong.';
 
 /* Self-contained grain texture (monochrome, no asset request). */
 const GRAIN =
@@ -65,15 +65,18 @@ const ProfileHeader: React.FC = () => {
             <ScrollReveal blur={false}>
               <div
                 id="about-portrait-slot"
-                className="relative mx-auto aspect-[4/5] w-full max-w-[480px] overflow-hidden"
+                className="relative mx-auto aspect-square w-full max-w-[480px] overflow-hidden"
               >
-                <motion.img
-                  id="about-portrait-img"
-                  style={{ y: imgY }}
-                  src={PROFILE_IMAGE}
-                  alt={PROFILE_NAME}
-                  className="travel-hide h-[112%] w-full object-cover grayscale"
-                />
+                {/* parallax on a wrapper: framer's inline transform would
+                    otherwise override the crop's zoom on the image */}
+                <motion.div className="absolute inset-0" style={{ y: imgY }}>
+                  <img
+                    id="about-portrait-img"
+                    src={PROFILE_IMAGE}
+                    alt={PROFILE_NAME}
+                    className={`travel-hide ${PORTRAIT_CROP}`}
+                  />
+                </motion.div>
                 <div
                   className="pointer-events-none absolute inset-0 opacity-[0.12] mix-blend-overlay"
                   style={{ backgroundImage: GRAIN }}
@@ -88,16 +91,16 @@ const ProfileHeader: React.FC = () => {
             <div className="flex flex-col items-end gap-6 text-right lg:items-start lg:text-left">
               <ScrollReveal delay={0.15}>
                 <p className="text-base leading-relaxed text-neutral-500 dark:text-neutral-400 md:text-lg">
-                  I’m a <Em>GenAI engineer</Em>, which mostly means I get excited about the parts
-                  nobody asks about in interviews — edge cases, retries, the thing that has to{' '}
-                  <Em>still work when nobody’s watching</Em>.
+                  Most of my time goes into the <Em>unglamorous parts</Em> of AI work: edge cases,
+                  retries, logging, and the checks that stop an agent when{' '}
+                  <Em>something looks wrong</Em>.
                 </p>
               </ScrollReveal>
               <ScrollReveal delay={0.25}>
                 <p className="text-base leading-relaxed text-neutral-500 dark:text-neutral-400 md:text-lg">
-                  I’ve shipped a handful of AI products <Em>end to end</Em>, mostly solo, occasionally
-                  at 2am with too much coffee. I’d rather ship <Em>one system that holds up</Em> than
-                  ten that only look good in a screen recording.
+                  I’ve built five AI products from start to finish, mostly on my own. The biggest,{' '}
+                  <Em>AURA</Em>, is an open-source Android agent that people in{' '}
+                  <Em>64 countries</Em> have installed.
                 </p>
               </ScrollReveal>
               <ScrollReveal delay={0.35}>

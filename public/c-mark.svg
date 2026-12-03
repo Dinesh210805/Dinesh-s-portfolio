@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 104 104">
+  <!-- Same geometry as components/ui/c-mark.tsx -->
+  <style>g{stroke:#0A0A0A}@media (prefers-color-scheme:dark){g{stroke:#F4F1EA}}</style>
+  <g fill="none" stroke-width="8" stroke-linecap="round">
+    <circle cx="50" cy="50" r="46"/>
+    <path d="M64.85 35.15 A21 21 0 1 0 64.85 64.85"/>
+  </g>
+</svg>
